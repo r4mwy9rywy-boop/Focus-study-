@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus Study</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:#101321;
+ color:white;
+ min-height:100vh;
+ padding:25px 18px;
+}
+header{max-width:500px;margin:15px auto 45px}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px}
+.logo span{color:#9b8cff}
+.subtitle{color:#969bb1;margin-top:8px;font-size:14px}
+main{max-width:500px;margin:auto;text-align:center}
+.tag{
+ display:inline-block;
+ background:#24253d;
+ color:#aaa0ff;
+ padding:9px 15px;
+ border-radius:30px;
+ font-size:12px;
+ margin-bottom:25px;
+}
+h1{font-size:29px;margin:0 0 10px}
+.description{color:#9297ae;font-size:14px}
+.timer{
+ font-size:82px;
+ font-weight:750;
+ letter-spacing:-5px;
+ margin:35px 0 25px;
+ font-variant-numeric:tabular-nums;
+}
+.progress{
+ height:6px;background:#292c40;
+ border-radius:10px;overflow:hidden;
+ margin-bottom:30px;
+}
+#bar{height:100%;width:100%;background:#9585ff;transition:width 1s linear}
+button{
+ border:0;border-radius:13px;
+ padding:15px 20px;font-size:15px;
+ font-weight:650;cursor:pointer;
+}
+.primary{background:#9685ff;color:#111323;width:100%;font-size:17px}
+.secondary{background:#292c40;color:white}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.durations{display:flex;justify-content:center;gap:10px;margin:25px 0}
+.durations button{padding:10px 15px}
+.active{background:#9685ff;color:#111323}
+.card{
+ background:#1b1e30;border:1px solid #30334a;
+ padding:22px;border-radius:18px;
+ margin-top:35px;text-align:left;
+}
+.card h3{margin:0 0 10px}
+.card p{color:#a1a5b8;font-size:14px;line-height:1.6;margin:0}
+footer{text-align:center;color:#70758c;font-size:12px;margin:35px 0}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">Focus<span>.</span>Study</div>
+ <div class="subtitle">Tu espacio para concentrarte.</div>
+</header>
+
+<main>
+ <div class="tag">✦ MODO CONCENTRACIÓN</div>
+ <h1>Es hora de enfocarse.</h1>
+ <p class="description" id="status">Un pequeño paso cada día.</p>
+
+ <div class="timer" id="timer">25:00</div>
+ <div class="progress"><div id="bar"></div></div>
+
+ <div class="controls">
+  <button class="primary" id="start" onclick="toggle()">Empezar</button>
+  <button class="secondary" onclick="reset()">Reiniciar</button>
+ </div>
+
+ <div class="durations">
+  <button class="secondary active" onclick="choose(25,this)">25 min</button>
+  <button class="secondary" onclick="choose(45,this)">45 min</button>
+  <button class="secondary" onclick="choose(60,this)">60 min</button>
+ </div>
+
+ <div class="card">
+  <h3>✦ Tu objetivo de hoy</h3>
+  <p>Deja las distracciones a un lado, elige una tarea y concéntrate en avanzar. No necesitas hacerlo todo de golpe.</p>
+ </div>
+
+ <div class="card">
+  <h3>☕ Recuerda descansar</h3>
+  <p>Cuando termine tu sesión, tómate un descanso. Tu concentración también necesita pausas.</p>
+ </div>
+</main>
+
+<footer>FOCUS.STUDY · CONCÉNTRATE EN LO IMPORTANTE</footer>
+
+<script>
+let duration=25*60;
+let remaining=duration;
+let interval=null;
+
+function display(){
+ let m=Math.floor(remaining/60);
+ let s=remaining%60;
+ document.getElementById("timer").textContent=
+ String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ document.getElementById("bar").style.width=
+ (remaining/duration*100)+"%";
+}
+
+function toggle(){
+ const btn=document.getElementById("start");
+ if(interval){
+  clearInterval(interval);
+  interval=null;
+  btn.textContent="Continuar";
+  document.getElementById("status").textContent="Sesión pausada";
+ }else{
+  if(remaining===0) return;
+  btn.textContent="Pausar";
+  document.getElementById("status").textContent="Estás concentrándote. ¡Sigue así!";
+  interval=setInterval(()=>{
+   remaining--;
+   display();
+   if(remaining<=0){
+    clearInterval(interval);
+    interval=null;
+    btn.textContent="Empezar";
+    document.getElementById("status").textContent="¡Sesión completada!";
+    alert("¡Enhorabuena! Has terminado tu sesión.");
+   }
+  },1000);
+ }
+}
+
+function reset(){
+ clearInterval(interval);
+ interval=null;
+ remaining=duration;
+ document.getElementById("start").textContent="Empezar";
+ document.getElementById("status").textContent="Un pequeño paso cada día.";
+ display();
+}
+
+function choose(minutes,button){
+ reset();
+ duration=minutes*60;
+ remaining=duration;
+ document.querySelectorAll(".durations button").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ display();
+}
+display();
+</script>
+</body>
+</html>
