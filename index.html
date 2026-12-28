@@ -3,163 +3,309 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Focus Study</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10111a">
+<title>Focus-Study</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- background:#101321;
- color:white;
- min-height:100vh;
- padding:25px 18px;
-}
-header{max-width:500px;margin:15px auto 45px}
-.logo{font-size:25px;font-weight:800;letter-spacing:-1px}
-.logo span{color:#9b8cff}
-.subtitle{color:#969bb1;margin-top:8px;font-size:14px}
-main{max-width:500px;margin:auto;text-align:center}
-.tag{
- display:inline-block;
- background:#24253d;
- color:#aaa0ff;
- padding:9px 15px;
- border-radius:30px;
- font-size:12px;
- margin-bottom:25px;
-}
-h1{font-size:29px;margin:0 0 10px}
-.description{color:#9297ae;font-size:14px}
-.timer{
- font-size:82px;
- font-weight:750;
- letter-spacing:-5px;
- margin:35px 0 25px;
- font-variant-numeric:tabular-nums;
-}
-.progress{
- height:6px;background:#292c40;
- border-radius:10px;overflow:hidden;
- margin-bottom:30px;
-}
-#bar{height:100%;width:100%;background:#9585ff;transition:width 1s linear}
-button{
- border:0;border-radius:13px;
- padding:15px 20px;font-size:15px;
- font-weight:650;cursor:pointer;
-}
-.primary{background:#9685ff;color:#111323;width:100%;font-size:17px}
-.secondary{background:#292c40;color:white}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.durations{display:flex;justify-content:center;gap:10px;margin:25px 0}
-.durations button{padding:10px 15px}
-.active{background:#9685ff;color:#111323}
-.card{
- background:#1b1e30;border:1px solid #30334a;
- padding:22px;border-radius:18px;
- margin-top:35px;text-align:left;
-}
-.card h3{margin:0 0 10px}
-.card p{color:#a1a5b8;font-size:14px;line-height:1.6;margin:0}
-footer{text-align:center;color:#70758c;font-size:12px;margin:35px 0}
+:root{--bg:#10111a;--panel:#191b29;--panel2:#222438;--purple:#9985ff;--muted:#9698ae;--white:#f6f5ff;--border:#2c2e40}
+body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+header{padding:24px 20px 15px;display:flex;justify-content:space-between;align-items:center;max-width:750px;margin:auto}
+.logo{font-size:23px;font-weight:850;letter-spacing:-1px}
+.logo span{color:var(--purple)}
+.avatar{width:38px;height:38px;border-radius:50%;background:#302b50;color:#c7baff;display:grid;place-items:center;font-weight:bold}
+main{max-width:750px;margin:auto;padding:10px 18px 100px}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:27px;letter-spacing:-1px;margin:12px 0 7px}
+h2{font-size:19px;margin:0 0 15px}
+h3{font-size:15px;margin:0 0 8px}
+p{color:var(--muted);font-size:14px;line-height:1.55}
+.muted{color:var(--muted)}
+.small{font-size:12px}
+.card{background:var(--panel);border:1px solid var(--border);padding:19px;border-radius:19px;margin-top:16px}
+.welcome{margin-bottom:20px}
+.pill{display:inline-block;background:#292542;color:#b9aaff;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:700}
+.timer-card{text-align:center;padding:25px 18px}
+.timer{font-size:76px;font-weight:750;letter-spacing:-5px;font-variant-numeric:tabular-nums;margin:25px 0}
+.progress{height:6px;border-radius:10px;background:#303144;overflow:hidden;margin:15px 0 23px}
+#progress{height:100%;width:100%;background:var(--purple);transition:width .5s}
+.primary{background:var(--purple);color:#141221;border:0;border-radius:12px;padding:14px 20px;font-weight:750}
+.secondary{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.full{width:100%}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{background:var(--panel);border:1px solid var(--border);padding:17px;border-radius:16px}
+.stat strong{display:block;font-size:25px;margin-top:9px}
+.stat span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;gap:8px;justify-content:center;margin:20px 0;flex-wrap:wrap}
+.tabs button{font-size:12px;padding:10px 13px}
+.tabs button.selected{background:var(--purple);color:#171325;border-color:var(--purple)}
+input{width:100%;background:#111320;border:1px solid var(--border);color:white;padding:13px;border-radius:11px;outline:none;margin:7px 0 12px}
+input:focus{border-color:var(--purple)}
+.task{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--border)}
+.task:last-child{border:0}
+.task input{width:19px;height:19px;margin:0;accent-color:var(--purple)}
+.task.done span{text-decoration:line-through;color:var(--muted)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#171824f5;border-top:1px solid var(--border);display:flex;justify-content:center;gap:0;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:110px;border:0;background:none;color:var(--muted);font-size:10px;padding:8px 2px}
+nav button b{display:block;font-size:19px;margin-bottom:4px}
+nav button.active{color:var(--purple)}
+.bar-chart{display:flex;align-items:end;justify-content:space-around;height:130px;gap:9px;padding-top:15px}
+.bar-wrap{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;flex:1}
+.bar{width:100%;max-width:35px;background:#7664d9;border-radius:7px 7px 2px 2px;min-height:3px}
+.bar-wrap span{font-size:10px;color:var(--muted)}
+.notice{background:#24213b;border:1px solid #49416e;border-radius:12px;padding:13px;color:#c9c0ff;font-size:12px;line-height:1.5;margin-top:15px}
+footer{text-align:center;color:#696b80;font-size:11px;margin:30px 0}
 </style>
 </head>
 <body>
 <header>
  <div class="logo">Focus<span>.</span>Study</div>
- <div class="subtitle">Tu espacio para concentrarte.</div>
+ <div class="avatar" id="avatar">F</div>
 </header>
-
 <main>
- <div class="tag">✦ MODO CONCENTRACIÓN</div>
- <h1>Es hora de enfocarse.</h1>
- <p class="description" id="status">Un pequeño paso cada día.</p>
 
- <div class="timer" id="timer">25:00</div>
- <div class="progress"><div id="bar"></div></div>
-
- <div class="controls">
-  <button class="primary" id="start" onclick="toggle()">Empezar</button>
-  <button class="secondary" onclick="reset()">Reiniciar</button>
+<section class="page active" id="home">
+ <div class="welcome">
+  <span class="pill">✦ TU ESPACIO DE CONCENTRACIÓN</span>
+  <h1>Hola, estudiante.</h1>
+  <p>Hoy es un buen día para avanzar.</p>
  </div>
-
- <div class="durations">
-  <button class="secondary active" onclick="choose(25,this)">25 min</button>
-  <button class="secondary" onclick="choose(45,this)">45 min</button>
-  <button class="secondary" onclick="choose(60,this)">60 min</button>
+ <div class="grid">
+  <div class="stat"><span>⏱ Tiempo estudiado</span><strong id="homeTime">0 min</strong></div>
+  <div class="stat"><span>✓ Sesiones completadas</span><strong id="homeSessions">0</strong></div>
  </div>
-
  <div class="card">
-  <h3>✦ Tu objetivo de hoy</h3>
-  <p>Deja las distracciones a un lado, elige una tarea y concéntrate en avanzar. No necesitas hacerlo todo de golpe.</p>
+  <div class="row"><h2>Tu objetivo diario</h2><span class="pill" id="goalLabel">120 min</span></div>
+  <div class="progress"><div id="goalBar" style="height:100%;width:0%;background:var(--purple)"></div></div>
+  <p id="goalText">Todavía tienes tiempo para conseguirlo.</p>
  </div>
-
  <div class="card">
-  <h3>☕ Recuerda descansar</h3>
-  <p>Cuando termine tu sesión, tómate un descanso. Tu concentración también necesita pausas.</p>
+  <div class="row"><h2>Tu siguiente sesión</h2><span class="pill">FOCUS</span></div>
+  <p>Organiza tu tiempo y empieza con una sesión de concentración.</p>
+  <button class="primary full" onclick="showPage('timer')">Empezar a estudiar →</button>
  </div>
+ <div class="card">
+  <h2>Mis tareas</h2>
+  <div id="homeTasks" class="muted small">Todavía no tienes tareas.</div>
+  <button class="secondary full" style="margin-top:13px" onclick="showPage('planner')">Abrir planificador</button>
+ </div>
+</section>
+
+<section class="page" id="timer">
+ <span class="pill">✦ FOCUS TIMER</span>
+ <h1>Concéntrate.</h1>
+ <p>Un periodo de trabajo cada vez.</p>
+ <div class="card timer-card">
+  <span class="pill" id="modeLabel">SESIÓN DE ESTUDIO</span>
+  <div class="timer" id="clock">25:00</div>
+  <div class="progress"><div id="progress"></div></div>
+  <div class="row">
+   <button class="secondary" onclick="resetTimer()">Reiniciar</button>
+   <button class="primary" id="startBtn" onclick="toggleTimer()">Empezar</button>
+  </div>
+  <div class="tabs">
+   <button class="secondary selected" onclick="setMode(25,5,this)">25 / 5</button>
+   <button class="secondary" onclick="setMode(50,10,this)">50 / 10</button>
+   <button class="secondary" onclick="setMode(90,15,this)">90 / 15</button>
+  </div>
+  <p class="small">Estudio / descanso en minutos</p>
+ </div>
+ <div class="card">
+  <h3>Sesión personalizada</h3>
+  <p>Elige cuánto tiempo quieres estudiar.</p>
+  <input id="customMinutes" type="number" min="1" max="180" placeholder="Minutos de estudio">
+  <button class="secondary full" onclick="customMode()">Aplicar duración</button>
+ </div>
+ <div class="notice">Consejo: silencia las notificaciones y prepara todo lo que necesitas antes de empezar.</div>
+</section>
+
+<section class="page" id="planner">
+ <span class="pill">✦ ORGANIZACIÓN</span>
+ <h1>Planificador.</h1>
+ <p>Organiza tus tareas y avanza poco a poco.</p>
+ <div class="card">
+  <h2>Añadir tarea</h2>
+  <input id="taskInput" placeholder="Ej. Estudiar matemáticas">
+  <button class="primary full" onclick="addTask()">+ Añadir tarea</button>
+ </div>
+ <div class="card">
+  <div class="row"><h2>Mis tareas</h2><span class="pill" id="taskCount">0 tareas</span></div>
+  <div id="taskList"><p>No tienes tareas todavía.</p></div>
+ </div>
+</section>
+
+<section class="page" id="stats">
+ <span class="pill">✦ TU PROGRESO</span>
+ <h1>Estadísticas.</h1>
+ <p>Observa cómo vas avanzando.</p>
+ <div class="grid">
+  <div class="stat"><span>Tiempo total</span><strong id="totalTime">0 min</strong></div>
+  <div class="stat"><span>Sesiones</span><strong id="totalSessions">0</strong></div>
+  <div class="stat"><span>Tareas hechas</span><strong id="completedTasks">0</strong></div>
+  <div class="stat"><span>Objetivo diario</span><strong id="goalStat">120 min</strong></div>
+ </div>
+ <div class="card">
+  <h2>Actividad semanal</h2>
+  <div class="bar-chart" id="chart"></div>
+  <p class="small">Minutos de estudio registrados por día.</p>
+ </div>
+ <div class="card">
+  <h2>Tu progreso</h2>
+  <p id="progressText">Completa tu primera sesión para empezar a registrar tu progreso.</p>
+ </div>
+</section>
+
+<section class="page" id="profile">
+ <span class="pill">✦ TU CUENTA</span>
+ <h1>Perfil.</h1>
+ <p>Personaliza tu espacio de estudio.</p>
+ <div class="card">
+  <h2>Tu nombre</h2>
+  <input id="userName" placeholder="Escribe tu nombre">
+  <button class="primary full" onclick="saveProfile()">Guardar nombre</button>
+ </div>
+ <div class="card">
+  <h2>Objetivo diario</h2>
+  <p>¿Cuántos minutos quieres estudiar cada día?</p>
+  <input id="dailyGoal" type="number" min="15" max="600" value="120">
+  <button class="secondary full" onclick="saveGoal()">Guardar objetivo</button>
+ </div>
+ <div class="card">
+  <h2>Modo concentración</h2>
+  <p>Activa un recordatorio visual para reducir distracciones mientras estudias.</p>
+  <button class="secondary full" onclick="showPage('timer')">Ir al temporizador</button>
+  <div class="notice">Esta web no puede bloquear otras aplicaciones del iPhone. Esa función requerirá una futura aplicación nativa.</div>
+ </div>
+ <footer>FOCUS.STUDY · VERSIÓN 1.0</footer>
+</section>
 </main>
 
-<footer>FOCUS.STUDY · CONCÉNTRATE EN LO IMPORTANTE</footer>
+<nav>
+ <button class="active" onclick="showPage('home',this)"><b>⌂</b>Inicio</button>
+ <button onclick="showPage('timer',this)"><b>◷</b>Focus</button>
+ <button onclick="showPage('planner',this)"><b>☷</b>Tareas</button>
+ <button onclick="showPage('stats',this)"><b>▥</b>Progreso</button>
+ <button onclick="showPage('profile',this)"><b>◉</b>Perfil</button>
+</nav>
 
 <script>
-let duration=25*60;
-let remaining=duration;
-let interval=null;
+const $=id=>document.getElementById(id);
+let study=25,rest=5,seconds=1500,remaining=1500,interval=null,running=false,breakMode=false;
+let tasks=JSON.parse(localStorage.getItem('fs_tasks')||'[]');
+let records=JSON.parse(localStorage.getItem('fs_records')||'{}');
+let sessions=Number(localStorage.getItem('fs_sessions')||0);
+let user=localStorage.getItem('fs_user')||'';
+let goal=Number(localStorage.getItem('fs_goal')||120);
 
+function today(){return new Date().toISOString().slice(0,10)}
+function save(){localStorage.setItem('fs_tasks',JSON.stringify(tasks));localStorage.setItem('fs_records',JSON.stringify(records));localStorage.setItem('fs_sessions',sessions)}
+function total(){return Object.values(records).reduce((a,b)=>a+b,0)}
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ $(id).classList.add('active');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+ if(btn)btn.classList.add('active');
+ else document.querySelectorAll('nav button')[['home','timer','planner','stats','profile'].indexOf(id)].classList.add('active');
+ update();
+}
 function display(){
- let m=Math.floor(remaining/60);
- let s=remaining%60;
- document.getElementById("timer").textContent=
- String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
- document.getElementById("bar").style.width=
- (remaining/duration*100)+"%";
+ let m=Math.floor(remaining/60),s=remaining%60;
+ $('clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
+ $('progress').style.width=(remaining/seconds*100)+'%';
+ $('modeLabel').textContent=breakMode?'TIEMPO DE DESCANSO':'SESIÓN DE ESTUDIO';
 }
-
-function toggle(){
- const btn=document.getElementById("start");
- if(interval){
-  clearInterval(interval);
-  interval=null;
-  btn.textContent="Continuar";
-  document.getElementById("status").textContent="Sesión pausada";
- }else{
-  if(remaining===0) return;
-  btn.textContent="Pausar";
-  document.getElementById("status").textContent="Estás concentrándote. ¡Sigue así!";
-  interval=setInterval(()=>{
-   remaining--;
-   display();
-   if(remaining<=0){
-    clearInterval(interval);
-    interval=null;
-    btn.textContent="Empezar";
-    document.getElementById("status").textContent="¡Sesión completada!";
-    alert("¡Enhorabuena! Has terminado tu sesión.");
+function toggleTimer(){
+ if(running){clearInterval(interval);running=false;$('startBtn').textContent='Continuar';return}
+ if(remaining<=0)resetTimer();
+ running=true;$('startBtn').textContent='Pausar';
+ interval=setInterval(()=>{
+  remaining--;display();
+  if(remaining<=0){
+   clearInterval(interval);running=false;
+   if(!breakMode){
+    records[today()]=(records[today()]||0)+study;
+    sessions++;save();
+    alert('¡Enhorabuena! Has completado tu sesión de estudio.');
+    breakMode=true;seconds=rest*60;remaining=seconds;
+   }else{
+    alert('¡Descanso terminado! Puedes volver a estudiar.');
+    breakMode=false;seconds=study*60;remaining=seconds;
    }
-  },1000);
+   $('startBtn').textContent='Empezar';display();update();
+  }
+ },1000);
+}
+function resetTimer(){
+ clearInterval(interval);running=false;breakMode=false;seconds=study*60;remaining=seconds;
+ $('startBtn').textContent='Empezar';display();
+}
+function setMode(a,b,btn){
+ resetTimer();study=a;rest=b;
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('selected'));
+ btn.classList.add('selected');
+}
+function customMode(){
+ let n=Number($('customMinutes').value);
+ if(!Number.isInteger(n)||n<1||n>180){alert('Elige entre 1 y 180 minutos.');return}
+ study=n;resetTimer();
+ document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('selected'));
+}
+function addTask(){
+ let v=$('taskInput').value.trim();
+ if(!v)return;
+ tasks.push({text:v,done:false});$('taskInput').value='';save();update();
+}
+function toggleTask(i){tasks[i].done=!tasks[i].done;save();update()}
+function deleteTask(i){tasks.splice(i,1);save();update()}
+function renderTasks(){
+ let html=tasks.map((t,i)=>'<div class="task '+(t.done?'done':'')+'"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+i+')"><span style="flex:1">'+escapeHTML(t.text)+'</span><button class="secondary" onclick="deleteTask('+i+')" style="padding:7px 10px">×</button></div>').join('');
+ $('taskList').innerHTML=html||'<p>No tienes tareas todavía.</p>';
+ $('homeTasks').innerHTML=tasks.length?tasks.filter(t=>!t.done).slice(0,3).map(t=>'• '+escapeHTML(t.text)).join('<br>'):'No tienes tareas pendientes.';
+ $('taskCount').textContent=tasks.length+' tareas';
+}
+function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveProfile(){
+ user=$('userName').value.trim();
+ localStorage.setItem('fs_user',user);update();alert('Nombre guardado.');
+}
+function saveGoal(){
+ let n=Number($('dailyGoal').value);
+ if(!Number.isInteger(n)||n<15||n>600){alert('Elige un objetivo entre 15 y 600 minutos.');return}
+ goal=n;localStorage.setItem('fs_goal',goal);update();alert('Objetivo actualizado.');
+}
+function update(){
+ let t=total(),todayTime=records[today()]||0;
+ $('homeTime').textContent=todayTime+' min';
+ $('homeSessions').textContent=sessions;
+ $('totalTime').textContent=t+' min';
+ $('totalSessions').textContent=sessions;
+ $('completedTasks').textContent=tasks.filter(x=>x.done).length;
+ $('goalStat').textContent=goal+' min';
+ $('goalLabel').textContent=goal+' min';
+ $('goalBar').style.width=Math.min(100,todayTime/goal*100)+'%';
+ $('goalText').textContent=todayTime>=goal?'¡Has alcanzado tu objetivo!':'Llevas '+todayTime+' de '+goal+' minutos.';
+ $('progressText').textContent='Has estudiado '+t+' minutos en total y completado '+sessions+' sesiones.';
+ $('userName').value=user;
+ $('dailyGoal').value=goal;
+ $('avatar').textContent=user?user.charAt(0).toUpperCase():'F';
+ renderTasks();renderChart();
+}
+function renderChart(){
+ let days=['D','L','M','X','J','V','S'];
+ let now=new Date(),arr=[];
+ for(let i=6;i>=0;i--){
+  let d=new Date(now);d.setDate(now.getDate()-i);
+  let key=d.toISOString().slice(0,10);
+  arr.push({day:days[d.getDay()],value:records[key]||0});
  }
+ let max=Math.max(60,...arr.map(x=>x.value));
+ $('chart').innerHTML=arr.map(x=>'<div class="bar-wrap"><div class="bar" style="height:'+Math.max(3,x.value/max*100)+'%"></div><span>'+x.day+'</span></div>').join('');
 }
-
-function reset(){
- clearInterval(interval);
- interval=null;
- remaining=duration;
- document.getElementById("start").textContent="Empezar";
- document.getElementById("status").textContent="Un pequeño paso cada día.";
- display();
-}
-
-function choose(minutes,button){
- reset();
- duration=minutes*60;
- remaining=duration;
- document.querySelectorAll(".durations button").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- display();
-}
-display();
+display();update();
 </script>
 </body>
 </html>
