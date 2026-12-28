@@ -415,8 +415,13 @@ async function registerAccount() {
     return;
   }
 
-  const { error } = await supabaseClient.auth.signUp({ email, password });
-
+  const { error } = await supabaseClient.auth.signUp({
+  email,
+  password,
+  options: {
+    emailRedirectTo: "https://r4mwy9rywy-boop.github.io/Focus-study-/"
+  }
+});
   if (error) {
     showAccountMessage(error.message);
   } else {
