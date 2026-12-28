@@ -307,5 +307,158 @@ function renderChart(){
 }
 display();update();
 </script>
+ 
+<!-- CONEXION CON SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+#accountBox {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  z-index: 9999;
+  font-family: Arial, sans-serif;
+}
+#accountBox button {
+  background: #8b5cf6;
+  color: white;
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 16px;
+  font-weight: bold;
+}
+#accountPanel {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(0,0,0,.85);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#accountCard {
+  background: #201b2d;
+  color: white;
+  padding: 24px;
+  border-radius: 18px;
+  width: 100%;
+  max-width: 360px;
+  box-sizing: border-box;
+}
+#accountCard input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 12px 0;
+  padding: 13px;
+  border-radius: 9px;
+  border: 1px solid #66558a;
+  background: #302840;
+  color: white;
+}
+#accountCard button {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: #8b5cf6;
+  color: white;
+  font-weight: bold;
+}
+#accountMessage {
+  font-size: 13px;
+  line-height: 1.5;
+}
+</style>
+
+<div id="accountBox">
+  <button onclick="openAccount()">Mi cuenta</button>
+</div>
+
+<div id="accountPanel">
+  <div id="accountCard">
+    <h2>Focus-Study</h2>
+    <p>Tu espacio de concentración.</p>
+    <input id="accountEmail" type="email" placeholder="Correo electrónico">
+    <input id="accountPassword" type="password" placeholder="Contraseña">
+    <button onclick="registerAccount()">Crear cuenta</button>
+    <button onclick="loginAccount()">Iniciar sesión</button>
+    <button onclick="logoutAccount()">Cerrar sesión</button>
+    <button onclick="closeAccount()" style="background:#51465f">Cerrar ventana</button>
+    <p id="accountMessage"></p>
+  </div>
+</div>
+
+<script>
+const supabaseClient = window.supabase.createClient(
+  "https://yochsdjmloifeipurybx.supabase.co",
+  "sb_publishable_fRilJE7lABHSPipU12feMA_teKuE4EL"
+);
+
+function openAccount() {
+  document.getElementById("accountPanel").style.display = "flex";
+  updateAccount();
+}
+
+function closeAccount() {
+  document.getElementById("accountPanel").style.display = "none";
+}
+
+async function registerAccount() {
+  const email = document.getElementById("accountEmail").value.trim();
+  const password = document.getElementById("accountPassword").value;
+
+  if (!email || password.length < 8) {
+    showAccountMessage("Introduce un correo y una contraseña de al menos 8 caracteres.");
+    return;
+  }
+
+  const { error } = await supabaseClient.auth.signUp({ email, password });
+
+  if (error) {
+    showAccountMessage(error.message);
+  } else {
+    showAccountMessage("¡Registro iniciado! Revisa tu correo para confirmar la cuenta.");
+  }
+}
+
+async function loginAccount() {
+  const email = document.getElementById("accountEmail").value.trim();
+  const password = document.getElementById("accountPassword").value;
+
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+
+  if (error) {
+    showAccountMessage(error.message);
+  } else {
+    showAccountMessage("¡Has iniciado sesión correctamente!");
+  }
+}
+
+async function logoutAccount() {
+  const { error } = await supabaseClient.auth.signOut();
+  showAccountMessage(error ? error.message : "Sesión cerrada.");
+}
+
+async function updateAccount() {
+  const { data } = await supabaseClient.auth.getUser();
+  if (data.user) {
+    showAccountMessage("Sesión iniciada: " + data.user.email);
+  } else {
+    showAccountMessage("Todavía no has iniciado sesión.");
+  }
+}
+
+function showAccountMessage(message) {
+  document.getElementById("accountMessage").textContent = message;
+}
+
+supabaseClient.auth.onAuthStateChange(() => {
+  updateAccount();
+});
+</script>
+
 </body>
 </html>
