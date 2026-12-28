@@ -374,7 +374,7 @@ display();update();
 </style>
 
 <div id="accountBox">
-  <button onclick="openAccount()">Mi cuenta</button>
+ <button id="accountButton" onclick="openAccount()">Mi cuenta</button>
 </div>
 
 <div id="accountPanel">
@@ -449,9 +449,16 @@ async function logoutAccount() {
 
 async function updateAccount() {
   const { data } = await supabaseClient.auth.getUser();
+  const button = document.getElementById("accountButton");
+
   if (data.user) {
+    const initial = data.user.email.charAt(0).toUpperCase();
+    button.textContent = initial;
+    button.title = data.user.email;
     showAccountMessage("Sesión iniciada: " + data.user.email);
   } else {
+    button.textContent = "Mi cuenta";
+    button.title = "";
     showAccountMessage("Todavía no has iniciado sesión.");
   }
 }
