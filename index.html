@@ -546,16 +546,8 @@ button.title = email;
     profileInfo.style.display = "block";
     loginInfo.style.display = "none";
     logoutButton.style.display = "block";
-
-   const savedPhoto = localStorage.getItem("focusStudyPhoto");
-
-if (savedPhoto) {
-  document.getElementById("profileAvatar").innerHTML =
-    `<img src="${savedPhoto}" style="width:65px;height:65px;border-radius:50%;object-fit:cover;">`;
-} else {
-  document.getElementById("profileAvatar").textContent = initial;
-}
-    document.getElementById("profileName").textContent =
+   
+    documen .getElementById("profileName").textContent =
   localStorage.getItem("focusStudyName") || email.split("@")[0];
    const savedName = localStorage.getItem("focusStudyName");
 
