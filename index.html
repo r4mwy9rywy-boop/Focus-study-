@@ -414,6 +414,38 @@ async function openAccount() {
   await updateAccount();
 }
 
+ function renderAccount(user) {
+  const button = document.getElementById("accountButton");
+  const profileInfo = document.getElementById("profileInfo");
+  const loginInfo = document.getElementById("loginInfo");
+  const logoutButton = document.querySelector(
+    '#accountCard button[onclick="logoutAccount()"]'
+  );
+
+  if (user) {
+    const email = user.email || "";
+    const initial = email.charAt(0).toUpperCase();
+
+    button.textContent = initial;
+    button.title = email;
+    profileInfo.style.display = "block";
+    loginInfo.style.display = "none";
+    logoutButton.style.display = "block";
+
+    document.getElementById("profileAvatar").textContent = initial;
+    document.getElementById("profileName").textContent = email.split("@")[0];
+    document.getElementById("profileEmail").textContent = email;
+    showAccountMessage("Sesión iniciada correctamente.");
+  } else {
+    button.textContent = "Mi cuenta";
+    button.title = "";
+    profileInfo.style.display = "none";
+    loginInfo.style.display = "block";
+    logoutButton.style.display = "none";
+    showAccountMessage("Todavía no has iniciado sesión.");
+  }
+}
+ 
 function closeAccount() {
   document.getElementById("accountPanel").style.display = "none";
 }
