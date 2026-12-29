@@ -386,6 +386,8 @@ display();update();
     <div id="profileInfo" style="display:none; text-align:center; margin:20px 0;">
       <div id="profileAvatar" style="width:65px;height:65px;border-radius:50%;background:#8054dc;color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;margin:0 auto 12px;">F</div>
       <h3 id="profileName">Mi usuario</h3>
+      <input id="newProfileName" type="text" placeholder="Escribe tu nombre" style="margin:10px 0;">
+     <button onclick="saveProfileName()">Guardar nombre</button>
       <p id="profileEmail"></p>
       <p style="background:#29233b;padding:10px;border-radius:10px;">Plan actual: <strong>Gratis</strong></p>
     </div>
@@ -413,7 +415,20 @@ async function openAccount() {
   document.getElementById("accountPanel").style.display = "flex";
   await updateAccount();
 }
+ 
+function saveProfileName() {
+  const name = document.getElementById("newProfileName").value.trim();
 
+  if (!name) {
+    showAccountMessage("Escribe un nombre antes de guardar.");
+    return;
+  }
+
+  localStorage.setItem("focusStudyName", name);
+  document.getElementById("profileName").textContent = name;
+  showAccountMessage("Nombre guardado correctamente.");
+}
+ 
  function renderAccount(user) {
   const button = document.getElementById("accountButton");
   const profileInfo = document.getElementById("profileInfo");
@@ -433,7 +448,8 @@ async function openAccount() {
     logoutButton.style.display = "block";
 
     document.getElementById("profileAvatar").textContent = initial;
-    document.getElementById("profileName").textContent = email.split("@")[0];
+    document.getElementById("profileName").textContent =
+  localStorage.getItem("focusStudyName") || email.split("@")[0];
     document.getElementById("profileEmail").textContent = email;
     showAccountMessage("Sesión iniciada correctamente.");
   } else {
