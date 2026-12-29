@@ -385,6 +385,17 @@ display();update();
 
     <div id="profileInfo" style="display:none; text-align:center; margin:20px 0;">
       <div id="profileAvatar" style="width:65px;height:65px;border-radius:50%;background:#8054dc;color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;margin:0 auto 12px;">F</div>
+     <input
+  type="file"
+  id="profilePhotoInput"
+  accept="image/*"
+  onchange="saveProfilePhoto(event)"
+  style="display:none;"
+>
+
+<button onclick="document.getElementById('profilePhotoInput').click()">
+  Cambiar foto
+</button>
       <h3 id="profileName">Mi usuario</h3>
       <input id="newProfileName" type="text" placeholder="Escribe tu nombre" style="margin:10px 0;">
      <button onclick="saveProfileName()">Guardar nombre</button>
@@ -418,6 +429,60 @@ async function openAccount() {
   document.getElementById("accountPanel").style.display = "flex";
   await updateAccount();
 }
+ 
+function saveProfilePhoto(event) {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    showAccountMessage("Selecciona una imagen válida.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    const img = new Image();
+
+    img.onload = function() {
+      const canvas = document.createElement("canvas");
+      const size = 300;
+
+      canvas.width = size;
+      canvas.height = size;
+
+      const ctx = canvas.getContext("2d");
+      const scale = Math.max(size / img.width, size / img.height);
+      const width = img.width * scale;
+      const height = img.height * scale;
+
+      ctx.drawImage(
+        img,
+        (size - width) / 2,
+        (size - height) / 2,
+        width,
+        height
+      );
+
+      const photo = canvas.toDataURL("image/jpeg", 0.75);
+
+      try {
+        localStorage.setItem("focusStudyPhoto", photo);
+        document.getElementById("profileAvatar").innerHTML =
+          `<img src="${photo}" style="width:65px;height:65px;border-radius:50%;object-fit:cover;">`;
+
+        showAccountMessage("Foto guardada correctamente.");
+      } catch (error) {
+        showAccountMessage("La imagen es demasiado grande. Prueba otra.");
+      }
+    };
+
+    img.src = e.target.result;
+  };
+
+  reader.readAsDataURL(file);
+} 
  
 function editName() {
   const input = document.getElementById("newProfileName");
@@ -463,7 +528,14 @@ function saveProfileName() {
     loginInfo.style.display = "none";
     logoutButton.style.display = "block";
 
-    document.getElementById("profileAvatar").textContent = initial;
+   const savedPhoto = localStorage.getItem("focusStudyPhoto");
+
+if (savedPhoto) {
+  document.getElementById("profileAvatar").innerHTML =
+    `<img src="${savedPhoto}" style="width:65px;height:65px;border-radius:50%;object-fit:cover;">`;
+} else {
+  document.getElementById("profileAvatar").textContent = initial;
+}
     document.getElementById("profileName").textContent =
   localStorage.getItem("focusStudyName") || email.split("@")[0];
    const savedName = localStorage.getItem("focusStudyName");
