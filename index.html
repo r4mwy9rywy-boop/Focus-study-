@@ -5,70 +5,128 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7555dc">
-<title>Focus-Study</title>
+<title>Focus-Study Premium</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
- --bg:#f5f3fc;--panel:#fff;--text:#242136;--muted:#858197;
- --primary:#7957df;--soft:#eee9ff;--border:#e9e5f1;
+ --bg:#f6f5fb;--panel:#fff;--text:#211e32;--muted:#89859b;
+ --primary:#7957df;--soft:#f0ecfc;--border:#ebe8f2;
+ --shadow:0 8px 28px rgba(48,35,90,.055);
 }
 body.dark{
- --bg:#11111b;--panel:#1d1c2b;--text:#f4f1ff;--muted:#aaa5bc;
- --primary:#a18aff;--soft:#302747;--border:#343145;
+ --bg:#10101a;--panel:#1b1a29;--text:#f6f3ff;--muted:#aaa5bd;
+ --primary:#a78bfa;--soft:#302744;--border:#343145;
+ --shadow:0 8px 28px rgba(0,0,0,.18);
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:.2s}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ transition:background .25s,color .25s;
+ -webkit-font-smoothing:antialiased;
+}
 button,input,select{font:inherit}
-button{cursor:pointer}
-.app{max-width:680px;margin:auto;min-height:100vh;padding:20px 17px 100px}
-header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 25px}
-.logo{font-size:21px;font-weight:850;letter-spacing:-.7px}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.app{max-width:680px;margin:auto;min-height:100vh;padding:18px 17px 110px}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 30px}
+.logo{font-size:20px;font-weight:900;letter-spacing:-.8px}
 .logo span{color:var(--primary)}
-.account{width:43px;height:43px;border:0;border-radius:50%;background:var(--soft);color:var(--primary);font-weight:800;overflow:hidden;padding:0}
+.account{
+ width:44px;height:44px;border:1px solid var(--border);
+ border-radius:16px;background:var(--panel);color:var(--primary);
+ font-weight:800;overflow:hidden;padding:0;box-shadow:var(--shadow)
+}
 .account img,.avatar img{width:100%;height:100%;object-fit:cover}
-h1{font-size:27px;margin:8px 0}
-h2{font-size:20px;margin:0 0 14px}
-h3{font-size:16px;margin:0 0 8px}
-p{color:var(--muted);line-height:1.5}
-.small{font-size:13px;color:var(--muted)}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin:14px 0}
-.hero{background:linear-gradient(135deg,#7453d7,#9b78ed);color:white;border:0}
-.hero p{color:#eee7ff}
-.hero .big{font-size:35px;font-weight:800;margin:10px 0}
-.btn{border:0;border-radius:13px;padding:12px 16px;background:var(--primary);color:white;font-weight:700}
+h1{font-size:29px;letter-spacing:-1px;margin:8px 0;font-weight:850}
+h2{font-size:19px;letter-spacing:-.4px;margin:0 0 15px}
+h3{font-size:15px;margin:0 0 7px}
+p{color:var(--muted);line-height:1.55;font-size:14px}
+.small{font-size:12px;color:var(--muted)}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:23px;padding:19px;margin:15px 0;
+ box-shadow:var(--shadow);
+}
+.hero{
+ background:linear-gradient(135deg,#6342c8 0%,#8060df 55%,#a28aef 100%);
+ color:white;border:0;box-shadow:0 14px 35px rgba(113,79,207,.2);
+ padding:23px;position:relative;overflow:hidden;
+}
+.hero:after{
+ content:"";position:absolute;width:180px;height:180px;
+ border-radius:50%;background:#ffffff12;right:-65px;top:-75px;
+}
+.hero p{color:#eee8ff}
+.hero .big{font-size:36px;font-weight:850;margin:12px 0;letter-spacing:-1.5px}
+.hero .progress{height:8px;background:#ffffff40}
+.hero .progress div{background:white}
+.btn{
+ border:0;border-radius:14px;padding:12px 16px;
+ background:var(--primary);color:white;font-weight:750;
+ transition:transform .15s,opacity .15s;
+}
+.btn:active{transform:scale(.97)}
 .btn.secondary{background:var(--soft);color:var(--primary)}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
 .btn.danger{background:#d94b67;color:white}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:var(--soft);padding:15px;border-radius:15px}
-.stat strong{font-size:23px;display:block;margin-top:5px}
-input,select{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);margin:6px 0 12px;outline:none}
-input:focus,select:focus{border-color:var(--primary)}
-label{font-size:13px;font-weight:650}
-nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
-nav button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:55px}
-nav button b{font-size:21px;font-weight:500}
-nav button.active{color:var(--primary);font-weight:800}
-.view{display:none}.view.active{display:block}
-.timer{text-align:center;padding:25px 10px}
-.clock{font-size:55px;font-weight:850;letter-spacing:-2px;margin:20px 0}
+.stat{
+ background:var(--soft);padding:17px;border-radius:19px;
+ border:1px solid var(--border);
+}
+.stat strong{font-size:25px;display:block;margin-top:7px;letter-spacing:-.7px}
+input,select{
+ width:100%;padding:14px;border:1px solid var(--border);
+ border-radius:14px;background:var(--bg);color:var(--text);
+ margin:7px 0 13px;outline:none;
+}
+input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px #8c6ce51c}
+label{font-size:13px;font-weight:700}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:var(--panel);border-top:1px solid var(--border);
+ display:flex;justify-content:space-around;
+ padding:10px 3px calc(10px + env(safe-area-inset-bottom));
+ z-index:5;backdrop-filter:blur(18px);
+}
+nav button{
+ background:none;border:0;color:var(--muted);font-size:10px;
+ display:flex;flex-direction:column;align-items:center;gap:5px;
+ min-width:55px;padding:3px 4px;
+}
+nav button b{font-size:22px;font-weight:500;line-height:1}
+nav button.active{color:var(--primary);font-weight:850}
+nav button.active b{transform:translateY(-2px)}
+.view{display:none;animation:appear .22s ease}
+.view.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.timer{text-align:center;padding:25px 12px}
+.clock{font-size:58px;font-weight:900;letter-spacing:-3px;margin:27px 0}
 .modes{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
-.modes button{padding:9px 12px}
-.task{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding:13px 0}
+.modes button{padding:10px 13px;font-size:12px}
+.task{display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border);padding:14px 0}
 .task:last-child{border:0}
 .task input{width:19px;height:19px;margin:0;accent-color:var(--primary)}
 .task.done span{text-decoration:line-through;color:var(--muted)}
-.task span{flex:1;overflow-wrap:anywhere}
-.avatar{width:76px;height:76px;border-radius:50%;background:var(--soft);color:var(--primary);display:grid;place-items:center;font-size:28px;font-weight:800;overflow:hidden;margin:auto}
+.task span{flex:1;overflow-wrap:anywhere;font-size:14px}
+.avatar{
+ width:82px;height:82px;border-radius:27px;background:var(--soft);
+ color:var(--primary);display:grid;place-items:center;
+ font-size:29px;font-weight:850;overflow:hidden;margin:auto;
+}
 .hidden{display:none!important}
 .message{font-size:13px;color:var(--primary);min-height:20px}
 .progress{height:9px;background:var(--soft);border-radius:20px;overflow:hidden}
-.progress div{height:100%;background:var(--primary);width:0}
-.setting{padding:14px 0;border-bottom:1px solid var(--border)}
+.progress div{height:100%;background:var(--primary);width:0;transition:width .3s}
+.setting{padding:15px 0;border-bottom:1px solid var(--border)}
 .setting:last-child{border:0}
-@media(min-width:600px){.app{padding-top:30px}.grid{grid-template-columns:repeat(2,1fr)}}
+.section-label{font-size:11px;letter-spacing:1.5px;font-weight:850;color:var(--primary)}
+@media(min-width:600px){
+ .app{padding-top:30px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+}
 </style>
 </head>
 <body>
@@ -84,15 +142,15 @@ nav button.active{color:var(--primary);font-weight:800}
  <h1>Hola, <span id="greetingName">estudiante</span> 👋</h1>
  <p>Hoy es un buen día para avanzar.</p>
  <div class="card hero">
-  <div>Tu objetivo diario</div>
+  <div class="section-label" style="color:#eee5ff">TU OBJETIVO DIARIO</div>
   <div class="big"><span id="homeMinutes">0</span> / <span id="goalDisplay">120</span> min</div>
-  <div class="progress" style="background:#ffffff55"><div id="homeProgress" style="background:white"></div></div>
+  <div class="progress"><div id="homeProgress"></div></div>
   <p id="goalMessage">Cada sesión cuenta.</p>
-  <button class="btn" style="background:white;color:#6746c5" onclick="showPage('focus')">Empezar a estudiar</button>
+  <button class="btn" style="background:white;color:#6746c5;margin-top:5px" onclick="showPage('focus')">▶ Empezar a estudiar</button>
  </div>
  <div class="grid">
-  <div class="stat"><span class="small">Tiempo estudiado hoy</span><strong id="homeHours">0 min</strong></div>
-  <div class="stat"><span class="small">Tareas completadas</span><strong id="homeTasks">0</strong></div>
+  <div class="stat"><span class="small">◷ Tiempo estudiado hoy</span><strong id="homeHours">0 min</strong></div>
+  <div class="stat"><span class="small">✓ Tareas completadas</span><strong id="homeTasks">0</strong></div>
  </div>
  <div class="card">
   <div class="row between"><h2>Mis tareas</h2><button class="btn secondary" onclick="showPage('tasks')">Ver todas</button></div>
@@ -101,7 +159,7 @@ nav button.active{color:var(--primary);font-weight:800}
 </section>
 
 <section class="view" id="focus">
- <p>CONCENTRACIÓN</p><h1>Hora de enfocarse</h1>
+ <div class="section-label">CONCENTRACIÓN</div><h1>Hora de enfocarse</h1>
  <div class="card timer">
   <div class="modes">
    <button class="btn secondary" onclick="setTimer(25,5)">25 / 5</button>
@@ -114,7 +172,7 @@ nav button.active{color:var(--primary);font-weight:800}
    <button class="btn" id="timerStart" onclick="toggleTimer()">Empezar</button>
    <button class="btn secondary" onclick="resetTimer()">Reiniciar</button>
   </div>
-  <div style="margin-top:22px;text-align:left">
+  <div style="margin-top:24px;text-align:left">
    <label for="customMinutes">Tiempo personalizado (minutos)</label>
    <div class="row"><input id="customMinutes" type="number" min="1" max="180" placeholder="Ej. 40"><button class="btn secondary" onclick="customTimer()">Aplicar</button></div>
   </div>
@@ -123,20 +181,20 @@ nav button.active{color:var(--primary);font-weight:800}
 </section>
 
 <section class="view" id="tasks">
- <p>ORGANIZACIÓN</p><h1>Mis tareas</h1>
+ <div class="section-label">ORGANIZACIÓN</div><h1>Mis tareas</h1>
  <div class="card">
   <h2>Añadir tarea</h2>
   <label for="taskInput">¿Qué tienes que hacer?</label>
   <input id="taskInput" placeholder="Ej. Estudiar matemáticas">
   <label for="taskSubject">Asignatura</label>
   <input id="taskSubject" placeholder="Ej. Matemáticas">
-  <button class="btn" onclick="addTask()">Añadir tarea</button>
+  <button class="btn" onclick="addTask()">+ Añadir tarea</button>
  </div>
  <div class="card"><div class="row between"><h2>Lista de tareas</h2><span class="small" id="taskCount"></span></div><div id="taskList"></div></div>
 </section>
 
 <section class="view" id="progressPage">
- <p>TUS RESULTADOS</p><h1>Tu progreso</h1>
+ <div class="section-label">TUS RESULTADOS</div><h1>Tu progreso</h1>
  <div class="grid">
   <div class="stat"><span class="small">Minutos hoy</span><strong id="statMinutes">0</strong></div>
   <div class="stat"><span class="small">Sesiones completadas</span><strong id="statSessions">0</strong></div>
@@ -147,7 +205,7 @@ nav button.active{color:var(--primary);font-weight:800}
 </section>
 
 <section class="view" id="profile">
- <p>CUENTA PERSONAL</p><h1>Mi perfil</h1>
+ <div class="section-label">CUENTA PERSONAL</div><h1>Mi perfil</h1>
  <div class="card" style="text-align:center">
   <div class="avatar" id="profileAvatar">F</div>
   <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="savePhoto(event)">
@@ -171,14 +229,25 @@ nav button.active{color:var(--primary);font-weight:800}
 </section>
 
 <section class="view" id="settings">
- <p>PERSONALIZACIÓN</p><h1>Ajustes</h1>
+ <div class="section-label">PERSONALIZACIÓN</div><h1>Ajustes</h1>
  <div class="card">
-  <div class="setting row between"><div><h3>Apariencia</h3><p class="small">Elige cómo quieres ver la aplicación.</p></div><select id="themeSelect" style="width:125px;margin:0" onchange="changeTheme(this.value)"><option value="light">Claro</option><option value="dark">Oscuro</option><option value="system">Sistema</option></select></div>
-  <div class="setting"><h3>Objetivo diario</h3><p class="small">Minutos de estudio que quieres completar.</p><div class="row"><input id="goalInput" type="number" min="15" max="720" value="120"><button class="btn secondary" onclick="saveGoal()">Guardar</button></div></div>
-  <div class="setting"><h3>Datos</h3><p class="small">Tus tareas y estadísticas se guardan en este dispositivo.</p><button class="btn ghost" onclick="exportData()">Exportar mis datos</button></div>
+  <div class="setting row between">
+   <div><h3>Apariencia</h3><p class="small">Elige cómo quieres ver la aplicación.</p></div>
+   <select id="themeSelect" style="width:125px;margin:0" onchange="changeTheme(this.value)">
+    <option value="light">Claro</option><option value="dark">Oscuro</option><option value="system">Sistema</option>
+   </select>
+  </div>
+  <div class="setting">
+   <h3>Objetivo diario</h3><p class="small">Minutos de estudio que quieres completar.</p>
+   <div class="row"><input id="goalInput" type="number" min="15" max="720" value="120"><button class="btn secondary" onclick="saveGoal()">Guardar</button></div>
+  </div>
+  <div class="setting">
+   <h3>Datos</h3><p class="small">Tus tareas y estadísticas se guardan en este dispositivo.</p>
+   <button class="btn ghost" onclick="exportData()">Exportar mis datos</button>
+  </div>
  </div>
  <div class="card"><h3>Bloqueo de aplicaciones</h3><p>La versión web puede organizar tus sesiones y horarios, pero no puede impedir que abras otras aplicaciones. Para el bloqueo real necesitaremos una aplicación nativa con permisos del sistema.</p><span class="small">Función nativa futura</span></div>
- <p class="small">Focus-Study · Versión inicial</p>
+ <p class="small" style="text-align:center">Focus-Study · Premium 2.0</p>
 </section>
 </main>
 </div>
@@ -199,21 +268,21 @@ let tasks = JSON.parse(localStorage.getItem(DB_KEY) || "[]");
 let sessions = JSON.parse(localStorage.getItem(SESSION_KEY) || "[]");
 let goal = Number(localStorage.getItem("focusStudyGoal") || 120);
 let timerSeconds = 25 * 60, remaining = timerSeconds, timerInterval = null;
-let running = false, isBreak = false;
+let running = false, isBreak = false, breakMinutes = 5;
 let currentUser = null;
 
 const SUPABASE_URL = "https://yochsdjmloifeipurybx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fRilJE7lABHSPipU12feMA_teKuE4EL";
 let supabaseClient = null;
 if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
-  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+ supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
 
 function showPage(id){
  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
  $(id).classList.add("active");
  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
- if(id==="profile") refreshProfile();
+ if(id==="profile")refreshProfile();
  renderAll();
 }
 function todayKey(){return new Date().toLocaleDateString("en-CA")}
@@ -221,6 +290,7 @@ function todaySessions(){return sessions.filter(s=>s.date===todayKey())}
 function minutesToday(){return todaySessions().reduce((n,s)=>n+s.minutes,0)}
 function saveTasks(){localStorage.setItem(DB_KEY,JSON.stringify(tasks))}
 function saveSessions(){localStorage.setItem(SESSION_KEY,JSON.stringify(sessions))}
+
 function renderAll(){
  const minutes=minutesToday(),completed=tasks.filter(t=>t.done).length;
  $("today").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
@@ -267,7 +337,8 @@ function escapeHTML(value){
  return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 function setTimer(work,rest){
- stopTimer();isBreak=false;timerSeconds=work*60;remaining=timerSeconds;
+ stopTimer();isBreak=false;breakMinutes=rest;
+ timerSeconds=work*60;remaining=timerSeconds;
  $("timerLabel").textContent="Tiempo de concentración";updateClock();
 }
 function customTimer(){
@@ -291,7 +362,7 @@ function toggleTimer(){
     sessions.push({date:todayKey(),minutes:Math.round(timerSeconds/60)});
     saveSessions();renderAll();
     alert("¡Sesión completada! Tómate un descanso.");
-    isBreak=true;timerSeconds=5*60;remaining=timerSeconds;
+    isBreak=true;timerSeconds=breakMinutes*60;remaining=timerSeconds;
     $("timerLabel").textContent="Tiempo de descanso";
    }else{
     alert("Descanso terminado. ¡Buen trabajo!");
@@ -304,13 +375,15 @@ function toggleTimer(){
 }
 function stopTimer(){running=false;if(timerInterval)clearInterval(timerInterval);timerInterval=null;updateClock()}
 function resetTimer(){stopTimer();remaining=timerSeconds;updateClock()}
+
 function changeTheme(theme){
  localStorage.setItem("focusStudyTheme",theme);applyTheme();
 }
 function applyTheme(){
  const theme=localStorage.getItem("focusStudyTheme")||"light";
  const dark=theme==="dark"||(theme==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
- document.body.classList.toggle("dark",dark);$("themeSelect").value=theme;
+ document.body.classList.toggle("dark",dark);
+ if($("themeSelect"))$("themeSelect").value=theme;
 }
 function saveGoal(){
  const n=Number($("goalInput").value);
