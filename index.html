@@ -377,14 +377,26 @@ display();update();
  <button id="accountButton" onclick="openAccount()">Mi cuenta</button>
 </div>
 
+
 <div id="accountPanel">
   <div id="accountCard">
-    <h2>Focus-Study</h2>
-    <p>Tu espacio de concentración.</p>
-    <input id="accountEmail" type="email" placeholder="Correo electrónico">
-    <input id="accountPassword" type="password" placeholder="Contraseña">
-    <button onclick="registerAccount()">Crear cuenta</button>
-    <button onclick="loginAccount()">Iniciar sesión</button>
+    <h2>Mi perfil</h2>
+    <p>Tu espacio personal en Focus-Study.</p>
+
+    <div id="profileInfo" style="display:none; text-align:center; margin:20px 0;">
+      <div id="profileAvatar" style="width:65px;height:65px;border-radius:50%;background:#8054dc;color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;margin:0 auto 12px;">F</div>
+      <h3 id="profileName">Mi usuario</h3>
+      <p id="profileEmail"></p>
+      <p style="background:#29233b;padding:10px;border-radius:10px;">Plan actual: <strong>Gratis</strong></p>
+    </div>
+
+    <div id="loginInfo">
+      <input id="accountEmail" type="email" placeholder="Correo electrónico">
+      <input id="accountPassword" type="password" placeholder="Contraseña">
+      <button onclick="registerAccount()">Crear cuenta</button>
+      <button onclick="loginAccount()">Iniciar sesión</button>
+    </div>
+
     <button onclick="logoutAccount()">Cerrar sesión</button>
     <button onclick="closeAccount()" style="background:#51465f">Cerrar ventana</button>
     <p id="accountMessage"></p>
