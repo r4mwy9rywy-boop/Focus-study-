@@ -388,6 +388,9 @@ display();update();
       <h3 id="profileName">Mi usuario</h3>
       <input id="newProfileName" type="text" placeholder="Escribe tu nombre" style="margin:10px 0;">
      <button onclick="saveProfileName()">Guardar nombre</button>
+     <button id="editProfileName" onclick="editName()" style="display:none;">
+  Cambiar nombre
+</button>
       <p id="profileEmail"></p>
       <p style="background:#29233b;padding:10px;border-radius:10px;">Plan actual: <strong>Gratis</strong></p>
     </div>
@@ -414,6 +417,19 @@ const supabaseClient = window.supabase.createClient(
 async function openAccount() {
   document.getElementById("accountPanel").style.display = "flex";
   await updateAccount();
+}
+ 
+function editName() {
+  const input = document.getElementById("newProfileName");
+  const saveButton = document.querySelector(
+    '#profileInfo button[onclick="saveProfileName()"]'
+  );
+  const editButton = document.getElementById("editProfileName");
+
+  input.style.display = "block";
+  input.value = localStorage.getItem("focusStudyName") || "";
+  saveButton.style.display = "block";
+  editButton.style.display = "none";
 }
  
 function saveProfileName() {
@@ -527,6 +543,9 @@ async function updateAccount() {
     document.getElementById("profileAvatar").textContent = initial;
     document.getElementById("profileName").textContent =
       email.split("@")[0];
+    document.getElementById("newProfileName").style.display = "none";
+    document.querySelector('#profileInfo button[onclick="saveProfileName()"]').style.display = "none";
+   document.getElementById("editProfileName").style.display = "block";
     document.getElementById("profileEmail").textContent = email;
 
     showAccountMessage("Sesión iniciada correctamente.");
