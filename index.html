@@ -466,6 +466,16 @@ function saveProfileName() {
     document.getElementById("profileAvatar").textContent = initial;
     document.getElementById("profileName").textContent =
   localStorage.getItem("focusStudyName") || email.split("@")[0];
+   const savedName = localStorage.getItem("focusStudyName");
+
+document.getElementById("newProfileName").style.display =
+  savedName ? "none" : "block";
+
+document.querySelector('#profileInfo button[onclick="saveProfileName()"]').style.display =
+  savedName ? "none" : "block";
+
+document.getElementById("editProfileName").style.display =
+  savedName ? "block" : "none";
     document.getElementById("profileEmail").textContent = email;
     showAccountMessage("Sesión iniciada correctamente.");
   } else {
