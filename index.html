@@ -371,6 +371,26 @@ display();update();
   font-size: 13px;
   line-height: 1.5;
 }
+ #accountButton {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#accountButton img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+ 
 </style>
 
 <div id="accountBox">
@@ -472,17 +492,6 @@ function saveProfilePhoto(event) {
         document.getElementById("profileAvatar").innerHTML =
           `<img src="${photo}" style="width:65px;height:65px;border-radius:50%;object-fit:cover;">`;
 const accountButton = document.getElementById("accountButton");
-
-accountButton.innerHTML =
-  `<img src="${photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
-        showAccountMessage("Foto guardada correctamente.");
-      } catch (error) {
-        showAccountMessage("La imagen es demasiado grande. Prueba otra.");
-      }
-    };
-
-    img.src = e.target.result;
-  };
 
   reader.readAsDataURL(file);
 } 
