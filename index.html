@@ -3,673 +3,388 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#10111a">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7555dc">
 <title>Focus-Study</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
+:root{
+ --bg:#f5f3fc;--panel:#fff;--text:#242136;--muted:#858197;
+ --primary:#7957df;--soft:#eee9ff;--border:#e9e5f1;
+}
+body.dark{
+ --bg:#11111b;--panel:#1d1c2b;--text:#f4f1ff;--muted:#aaa5bc;
+ --primary:#a18aff;--soft:#302747;--border:#343145;
+}
 *{box-sizing:border-box}
-:root{--bg:#10111a;--panel:#191b29;--panel2:#222438;--purple:#9985ff;--muted:#9698ae;--white:#f6f5ff;--border:#2c2e40}
-body{margin:0;background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-button,input{font:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:.2s}
+button,input,select{font:inherit}
 button{cursor:pointer}
-header{padding:24px 20px 15px;display:flex;justify-content:space-between;align-items:center;max-width:750px;margin:auto}
-.logo{font-size:23px;font-weight:850;letter-spacing:-1px}
-.logo span{color:var(--purple)}
-.avatar{width:38px;height:38px;border-radius:50%;background:#302b50;color:#c7baff;display:grid;place-items:center;font-weight:bold}
-main{max-width:750px;margin:auto;padding:10px 18px 100px}
-.page{display:none}
-.page.active{display:block}
-h1{font-size:27px;letter-spacing:-1px;margin:12px 0 7px}
-h2{font-size:19px;margin:0 0 15px}
-h3{font-size:15px;margin:0 0 8px}
-p{color:var(--muted);font-size:14px;line-height:1.55}
-.muted{color:var(--muted)}
-.small{font-size:12px}
-.card{background:var(--panel);border:1px solid var(--border);padding:19px;border-radius:19px;margin-top:16px}
-.welcome{margin-bottom:20px}
-.pill{display:inline-block;background:#292542;color:#b9aaff;border-radius:30px;padding:7px 11px;font-size:11px;font-weight:700}
-.timer-card{text-align:center;padding:25px 18px}
-.timer{font-size:76px;font-weight:750;letter-spacing:-5px;font-variant-numeric:tabular-nums;margin:25px 0}
-.progress{height:6px;border-radius:10px;background:#303144;overflow:hidden;margin:15px 0 23px}
-#progress{height:100%;width:100%;background:var(--purple);transition:width .5s}
-.primary{background:var(--purple);color:#141221;border:0;border-radius:12px;padding:14px 20px;font-weight:750}
-.secondary{background:var(--panel2);color:white;border:1px solid var(--border);border-radius:12px;padding:12px 16px}
-.full{width:100%}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.app{max-width:680px;margin:auto;min-height:100vh;padding:20px 17px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 25px}
+.logo{font-size:21px;font-weight:850;letter-spacing:-.7px}
+.logo span{color:var(--primary)}
+.account{width:43px;height:43px;border:0;border-radius:50%;background:var(--soft);color:var(--primary);font-weight:800;overflow:hidden;padding:0}
+.account img,.avatar img{width:100%;height:100%;object-fit:cover}
+h1{font-size:27px;margin:8px 0}
+h2{font-size:20px;margin:0 0 14px}
+h3{font-size:16px;margin:0 0 8px}
+p{color:var(--muted);line-height:1.5}
+.small{font-size:13px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:18px;margin:14px 0}
+.hero{background:linear-gradient(135deg,#7453d7,#9b78ed);color:white;border:0}
+.hero p{color:#eee7ff}
+.hero .big{font-size:35px;font-weight:800;margin:10px 0}
+.btn{border:0;border-radius:13px;padding:12px 16px;background:var(--primary);color:white;font-weight:700}
+.btn.secondary{background:var(--soft);color:var(--primary)}
+.btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn.danger{background:#d94b67;color:white}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:var(--panel);border:1px solid var(--border);padding:17px;border-radius:16px}
-.stat strong{display:block;font-size:25px;margin-top:9px}
-.stat span{font-size:12px;color:var(--muted)}
-.tabs{display:flex;gap:8px;justify-content:center;margin:20px 0;flex-wrap:wrap}
-.tabs button{font-size:12px;padding:10px 13px}
-.tabs button.selected{background:var(--purple);color:#171325;border-color:var(--purple)}
-input{width:100%;background:#111320;border:1px solid var(--border);color:white;padding:13px;border-radius:11px;outline:none;margin:7px 0 12px}
-input:focus{border-color:var(--purple)}
-.task{display:flex;align-items:center;gap:11px;padding:13px 0;border-bottom:1px solid var(--border)}
+.stat{background:var(--soft);padding:15px;border-radius:15px}
+.stat strong{font-size:23px;display:block;margin-top:5px}
+input,select{width:100%;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--bg);color:var(--text);margin:6px 0 12px;outline:none}
+input:focus,select:focus{border-color:var(--primary)}
+label{font-size:13px;font-weight:650}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
+nav button{background:none;border:0;color:var(--muted);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:55px}
+nav button b{font-size:21px;font-weight:500}
+nav button.active{color:var(--primary);font-weight:800}
+.view{display:none}.view.active{display:block}
+.timer{text-align:center;padding:25px 10px}
+.clock{font-size:55px;font-weight:850;letter-spacing:-2px;margin:20px 0}
+.modes{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
+.modes button{padding:9px 12px}
+.task{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);padding:13px 0}
 .task:last-child{border:0}
-.task input{width:19px;height:19px;margin:0;accent-color:var(--purple)}
+.task input{width:19px;height:19px;margin:0;accent-color:var(--primary)}
 .task.done span{text-decoration:line-through;color:var(--muted)}
-nav{position:fixed;bottom:0;left:0;right:0;background:#171824f5;border-top:1px solid var(--border);display:flex;justify-content:center;gap:0;padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}
-nav button{flex:1;max-width:110px;border:0;background:none;color:var(--muted);font-size:10px;padding:8px 2px}
-nav button b{display:block;font-size:19px;margin-bottom:4px}
-nav button.active{color:var(--purple)}
-.bar-chart{display:flex;align-items:end;justify-content:space-around;height:130px;gap:9px;padding-top:15px}
-.bar-wrap{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;flex:1}
-.bar{width:100%;max-width:35px;background:#7664d9;border-radius:7px 7px 2px 2px;min-height:3px}
-.bar-wrap span{font-size:10px;color:var(--muted)}
-.notice{background:#24213b;border:1px solid #49416e;border-radius:12px;padding:13px;color:#c9c0ff;font-size:12px;line-height:1.5;margin-top:15px}
-footer{text-align:center;color:#696b80;font-size:11px;margin:30px 0}
+.task span{flex:1;overflow-wrap:anywhere}
+.avatar{width:76px;height:76px;border-radius:50%;background:var(--soft);color:var(--primary);display:grid;place-items:center;font-size:28px;font-weight:800;overflow:hidden;margin:auto}
+.hidden{display:none!important}
+.message{font-size:13px;color:var(--primary);min-height:20px}
+.progress{height:9px;background:var(--soft);border-radius:20px;overflow:hidden}
+.progress div{height:100%;background:var(--primary);width:0}
+.setting{padding:14px 0;border-bottom:1px solid var(--border)}
+.setting:last-child{border:0}
+@media(min-width:600px){.app{padding-top:30px}.grid{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
+<div class="app">
 <header>
- <div class="logo">Focus<span>.</span>Study</div>
- <div class="avatar" id="avatar">F</div>
+ <div class="logo">FOCUS<span>-STUDY</span></div>
+ <button class="account" id="accountButton" onclick="showPage('profile')" aria-label="Mi perfil">?</button>
 </header>
-<main>
 
-<section class="page active" id="home">
- <div class="welcome">
-  <span class="pill">✦ TU ESPACIO DE CONCENTRACIÓN</span>
-  <h1>Hola, estudiante.</h1>
-  <p>Hoy es un buen día para avanzar.</p>
+<main>
+<section class="view active" id="home">
+ <p id="today"></p>
+ <h1>Hola, <span id="greetingName">estudiante</span> 👋</h1>
+ <p>Hoy es un buen día para avanzar.</p>
+ <div class="card hero">
+  <div>Tu objetivo diario</div>
+  <div class="big"><span id="homeMinutes">0</span> / <span id="goalDisplay">120</span> min</div>
+  <div class="progress" style="background:#ffffff55"><div id="homeProgress" style="background:white"></div></div>
+  <p id="goalMessage">Cada sesión cuenta.</p>
+  <button class="btn" style="background:white;color:#6746c5" onclick="showPage('focus')">Empezar a estudiar</button>
  </div>
  <div class="grid">
-  <div class="stat"><span>⏱ Tiempo estudiado</span><strong id="homeTime">0 min</strong></div>
-  <div class="stat"><span>✓ Sesiones completadas</span><strong id="homeSessions">0</strong></div>
+  <div class="stat"><span class="small">Tiempo estudiado hoy</span><strong id="homeHours">0 min</strong></div>
+  <div class="stat"><span class="small">Tareas completadas</span><strong id="homeTasks">0</strong></div>
  </div>
  <div class="card">
-  <div class="row"><h2>Tu objetivo diario</h2><span class="pill" id="goalLabel">120 min</span></div>
-  <div class="progress"><div id="goalBar" style="height:100%;width:0%;background:var(--purple)"></div></div>
-  <p id="goalText">Todavía tienes tiempo para conseguirlo.</p>
- </div>
- <div class="card">
-  <div class="row"><h2>Tu siguiente sesión</h2><span class="pill">FOCUS</span></div>
-  <p>Organiza tu tiempo y empieza con una sesión de concentración.</p>
-  <button class="primary full" onclick="showPage('timer')">Empezar a estudiar →</button>
- </div>
- <div class="card">
-  <h2>Mis tareas</h2>
-  <div id="homeTasks" class="muted small">Todavía no tienes tareas.</div>
-  <button class="secondary full" style="margin-top:13px" onclick="showPage('planner')">Abrir planificador</button>
+  <div class="row between"><h2>Mis tareas</h2><button class="btn secondary" onclick="showPage('tasks')">Ver todas</button></div>
+  <div id="homeTaskList" class="small">Todavía no tienes tareas.</div>
  </div>
 </section>
 
-<section class="page" id="timer">
- <span class="pill">✦ FOCUS TIMER</span>
- <h1>Concéntrate.</h1>
- <p>Un periodo de trabajo cada vez.</p>
- <div class="card timer-card">
-  <span class="pill" id="modeLabel">SESIÓN DE ESTUDIO</span>
-  <div class="timer" id="clock">25:00</div>
-  <div class="progress"><div id="progress"></div></div>
-  <div class="row">
-   <button class="secondary" onclick="resetTimer()">Reiniciar</button>
-   <button class="primary" id="startBtn" onclick="toggleTimer()">Empezar</button>
+<section class="view" id="focus">
+ <p>CONCENTRACIÓN</p><h1>Hora de enfocarse</h1>
+ <div class="card timer">
+  <div class="modes">
+   <button class="btn secondary" onclick="setTimer(25,5)">25 / 5</button>
+   <button class="btn secondary" onclick="setTimer(50,10)">50 / 10</button>
+   <button class="btn secondary" onclick="setTimer(90,15)">90 / 15</button>
   </div>
-  <div class="tabs">
-   <button class="secondary selected" onclick="setMode(25,5,this)">25 / 5</button>
-   <button class="secondary" onclick="setMode(50,10,this)">50 / 10</button>
-   <button class="secondary" onclick="setMode(90,15,this)">90 / 15</button>
+  <div class="clock" id="clock">25:00</div>
+  <p id="timerLabel">Tiempo de concentración</p>
+  <div class="row" style="justify-content:center;flex-wrap:wrap">
+   <button class="btn" id="timerStart" onclick="toggleTimer()">Empezar</button>
+   <button class="btn secondary" onclick="resetTimer()">Reiniciar</button>
   </div>
-  <p class="small">Estudio / descanso en minutos</p>
+  <div style="margin-top:22px;text-align:left">
+   <label for="customMinutes">Tiempo personalizado (minutos)</label>
+   <div class="row"><input id="customMinutes" type="number" min="1" max="180" placeholder="Ej. 40"><button class="btn secondary" onclick="customTimer()">Aplicar</button></div>
+  </div>
  </div>
- <div class="card">
-  <h3>Sesión personalizada</h3>
-  <p>Elige cuánto tiempo quieres estudiar.</p>
-  <input id="customMinutes" type="number" min="1" max="180" placeholder="Minutos de estudio">
-  <button class="secondary full" onclick="customMode()">Aplicar duración</button>
- </div>
- <div class="notice">Consejo: silencia las notificaciones y prepara todo lo que necesitas antes de empezar.</div>
+ <div class="card"><h3>Tu concentración</h3><p>Deja el móvil a un lado y céntrate en una sola tarea.</p></div>
 </section>
 
-<section class="page" id="planner">
- <span class="pill">✦ ORGANIZACIÓN</span>
- <h1>Planificador.</h1>
- <p>Organiza tus tareas y avanza poco a poco.</p>
+<section class="view" id="tasks">
+ <p>ORGANIZACIÓN</p><h1>Mis tareas</h1>
  <div class="card">
   <h2>Añadir tarea</h2>
+  <label for="taskInput">¿Qué tienes que hacer?</label>
   <input id="taskInput" placeholder="Ej. Estudiar matemáticas">
-  <button class="primary full" onclick="addTask()">+ Añadir tarea</button>
+  <label for="taskSubject">Asignatura</label>
+  <input id="taskSubject" placeholder="Ej. Matemáticas">
+  <button class="btn" onclick="addTask()">Añadir tarea</button>
  </div>
- <div class="card">
-  <div class="row"><h2>Mis tareas</h2><span class="pill" id="taskCount">0 tareas</span></div>
-  <div id="taskList"><p>No tienes tareas todavía.</p></div>
- </div>
+ <div class="card"><div class="row between"><h2>Lista de tareas</h2><span class="small" id="taskCount"></span></div><div id="taskList"></div></div>
 </section>
 
-<section class="page" id="stats">
- <span class="pill">✦ TU PROGRESO</span>
- <h1>Estadísticas.</h1>
- <p>Observa cómo vas avanzando.</p>
+<section class="view" id="progressPage">
+ <p>TUS RESULTADOS</p><h1>Tu progreso</h1>
  <div class="grid">
-  <div class="stat"><span>Tiempo total</span><strong id="totalTime">0 min</strong></div>
-  <div class="stat"><span>Sesiones</span><strong id="totalSessions">0</strong></div>
-  <div class="stat"><span>Tareas hechas</span><strong id="completedTasks">0</strong></div>
-  <div class="stat"><span>Objetivo diario</span><strong id="goalStat">120 min</strong></div>
+  <div class="stat"><span class="small">Minutos hoy</span><strong id="statMinutes">0</strong></div>
+  <div class="stat"><span class="small">Sesiones completadas</span><strong id="statSessions">0</strong></div>
+  <div class="stat"><span class="small">Tareas terminadas</span><strong id="statTasks">0</strong></div>
+  <div class="stat"><span class="small">Objetivo diario</span><strong id="statGoal">120 min</strong></div>
  </div>
- <div class="card">
-  <h2>Actividad semanal</h2>
-  <div class="bar-chart" id="chart"></div>
-  <p class="small">Minutos de estudio registrados por día.</p>
- </div>
- <div class="card">
-  <h2>Tu progreso</h2>
-  <p id="progressText">Completa tu primera sesión para empezar a registrar tu progreso.</p>
- </div>
+ <div class="card"><h2>Objetivo diario</h2><p id="progressText">0% completado</p><div class="progress"><div id="progressBar"></div></div></div>
 </section>
 
-<section class="page" id="profile">
- <span class="pill">✦ TU CUENTA</span>
- <h1>Perfil.</h1>
- <p>Personaliza tu espacio de estudio.</p>
- <div class="card">
-  <h2>Tu nombre</h2>
-  <input id="userName" placeholder="Escribe tu nombre">
-  <button class="primary full" onclick="saveProfile()">Guardar nombre</button>
+<section class="view" id="profile">
+ <p>CUENTA PERSONAL</p><h1>Mi perfil</h1>
+ <div class="card" style="text-align:center">
+  <div class="avatar" id="profileAvatar">F</div>
+  <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="savePhoto(event)">
+  <button class="btn secondary" onclick="document.getElementById('photoInput').click()">Cambiar foto</button>
+  <h2 id="profileName" style="margin-top:14px">Mi perfil</h2>
+  <p id="profileEmail">No has iniciado sesión</p>
+  <p>Plan actual: <strong>Gratis</strong></p>
+  <div class="message" id="accountMessage"></div>
  </div>
- <div class="card">
-  <h2>Objetivo diario</h2>
-  <p>¿Cuántos minutos quieres estudiar cada día?</p>
-  <input id="dailyGoal" type="number" min="15" max="600" value="120">
-  <button class="secondary full" onclick="saveGoal()">Guardar objetivo</button>
+ <div class="card" id="authCard">
+  <h2>Tu cuenta Focus-Study</h2>
+  <label for="email">Correo electrónico</label>
+  <input id="email" type="email" autocomplete="email" placeholder="tu@email.com">
+  <label for="password">Contraseña</label>
+  <input id="password" type="password" autocomplete="current-password" placeholder="Contraseña">
+  <button class="btn" style="width:100%;margin-bottom:8px" onclick="signIn()">Iniciar sesión</button>
+  <button class="btn secondary" style="width:100%" onclick="signUp()">Crear cuenta</button>
+  <p class="small">Si creas una cuenta, puede que tengas que confirmar tu correo electrónico.</p>
  </div>
+ <button class="btn danger hidden" id="logoutButton" style="width:100%" onclick="signOut()">Cerrar sesión</button>
+</section>
+
+<section class="view" id="settings">
+ <p>PERSONALIZACIÓN</p><h1>Ajustes</h1>
  <div class="card">
-  <h2>Modo concentración</h2>
-  <p>Activa un recordatorio visual para reducir distracciones mientras estudias.</p>
-  <button class="secondary full" onclick="showPage('timer')">Ir al temporizador</button>
-  <div class="notice">Esta web no puede bloquear otras aplicaciones del iPhone. Esa función requerirá una futura aplicación nativa.</div>
+  <div class="setting row between"><div><h3>Apariencia</h3><p class="small">Elige cómo quieres ver la aplicación.</p></div><select id="themeSelect" style="width:125px;margin:0" onchange="changeTheme(this.value)"><option value="light">Claro</option><option value="dark">Oscuro</option><option value="system">Sistema</option></select></div>
+  <div class="setting"><h3>Objetivo diario</h3><p class="small">Minutos de estudio que quieres completar.</p><div class="row"><input id="goalInput" type="number" min="15" max="720" value="120"><button class="btn secondary" onclick="saveGoal()">Guardar</button></div></div>
+  <div class="setting"><h3>Datos</h3><p class="small">Tus tareas y estadísticas se guardan en este dispositivo.</p><button class="btn ghost" onclick="exportData()">Exportar mis datos</button></div>
  </div>
- <footer>FOCUS.STUDY · VERSIÓN 1.0</footer>
+ <div class="card"><h3>Bloqueo de aplicaciones</h3><p>La versión web puede organizar tus sesiones y horarios, pero no puede impedir que abras otras aplicaciones. Para el bloqueo real necesitaremos una aplicación nativa con permisos del sistema.</p><span class="small">Función nativa futura</span></div>
+ <p class="small">Focus-Study · Versión inicial</p>
 </section>
 </main>
+</div>
 
 <nav>
- <button class="active" onclick="showPage('home',this)"><b>⌂</b>Inicio</button>
- <button onclick="showPage('timer',this)"><b>◷</b>Focus</button>
- <button onclick="showPage('planner',this)"><b>☷</b>Tareas</button>
- <button onclick="showPage('stats',this)"><b>▥</b>Progreso</button>
- <button onclick="showPage('profile',this)"><b>◉</b>Perfil</button>
+ <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Inicio</button>
+ <button data-page="focus" onclick="showPage('focus')"><b>◷</b>Focus</button>
+ <button data-page="tasks" onclick="showPage('tasks')"><b>☷</b>Tareas</button>
+ <button data-page="progressPage" onclick="showPage('progressPage')"><b>▥</b>Progreso</button>
+ <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Ajustes</button>
 </nav>
 
 <script>
-const $=id=>document.getElementById(id);
-let study=25,rest=5,seconds=1500,remaining=1500,interval=null,running=false,breakMode=false;
-let tasks=JSON.parse(localStorage.getItem('fs_tasks')||'[]');
-let records=JSON.parse(localStorage.getItem('fs_records')||'{}');
-let sessions=Number(localStorage.getItem('fs_sessions')||0);
-let user=localStorage.getItem('fs_user')||'';
-let goal=Number(localStorage.getItem('fs_goal')||120);
+const $ = id => document.getElementById(id);
+const DB_KEY = "focusStudyTasksV2";
+const SESSION_KEY = "focusStudySessionsV2";
+let tasks = JSON.parse(localStorage.getItem(DB_KEY) || "[]");
+let sessions = JSON.parse(localStorage.getItem(SESSION_KEY) || "[]");
+let goal = Number(localStorage.getItem("focusStudyGoal") || 120);
+let timerSeconds = 25 * 60, remaining = timerSeconds, timerInterval = null;
+let running = false, isBreak = false;
+let currentUser = null;
 
-function today(){return new Date().toISOString().slice(0,10)}
-function save(){localStorage.setItem('fs_tasks',JSON.stringify(tasks));localStorage.setItem('fs_records',JSON.stringify(records));localStorage.setItem('fs_sessions',sessions)}
-function total(){return Object.values(records).reduce((a,b)=>a+b,0)}
-function showPage(id,btn){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- $(id).classList.add('active');
- document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
- if(btn)btn.classList.add('active');
- else document.querySelectorAll('nav button')[['home','timer','planner','stats','profile'].indexOf(id)].classList.add('active');
- update();
+const SUPABASE_URL = "https://yochsdjmloifeipurybx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_fRilJE7lABHSPipU12feMA_teKuE4EL";
+let supabaseClient = null;
+if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
+  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
-function display(){
- let m=Math.floor(remaining/60),s=remaining%60;
- $('clock').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');
- $('progress').style.width=(remaining/seconds*100)+'%';
- $('modeLabel').textContent=breakMode?'TIEMPO DE DESCANSO':'SESIÓN DE ESTUDIO';
+
+function showPage(id){
+ document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ if(id==="profile") refreshProfile();
+ renderAll();
+}
+function todayKey(){return new Date().toLocaleDateString("en-CA")}
+function todaySessions(){return sessions.filter(s=>s.date===todayKey())}
+function minutesToday(){return todaySessions().reduce((n,s)=>n+s.minutes,0)}
+function saveTasks(){localStorage.setItem(DB_KEY,JSON.stringify(tasks))}
+function saveSessions(){localStorage.setItem(SESSION_KEY,JSON.stringify(sessions))}
+function renderAll(){
+ const minutes=minutesToday(),completed=tasks.filter(t=>t.done).length;
+ $("today").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+ $("homeMinutes").textContent=minutes;
+ $("goalDisplay").textContent=goal;
+ $("homeHours").textContent=minutes+" min";
+ $("homeTasks").textContent=completed;
+ $("goalInput").value=goal;
+ $("statMinutes").textContent=minutes;
+ $("statSessions").textContent=todaySessions().length;
+ $("statTasks").textContent=completed;
+ $("statGoal").textContent=goal+" min";
+ const percent=Math.min(100,Math.round(minutes/goal*100));
+ $("homeProgress").style.width=percent+"%";
+ $("progressBar").style.width=percent+"%";
+ $("progressText").textContent=percent+"% completado";
+ $("goalMessage").textContent=percent>=100?"¡Objetivo diario conseguido!":"Sigue avanzando, vas por buen camino.";
+ const name=localStorage.getItem("focusStudyName")||"estudiante";
+ $("greetingName").textContent=name;
+ renderTasks();
+}
+function addTask(){
+ const title=$("taskInput").value.trim();
+ if(!title){alert("Escribe una tarea primero.");return}
+ tasks.unshift({id:Date.now(),title,subject:$("taskSubject").value.trim(),done:false});
+ saveTasks();$("taskInput").value="";$("taskSubject").value="";renderAll();
+}
+function toggleTask(id){
+ tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);saveTasks();renderAll();
+}
+function deleteTask(id){
+ tasks=tasks.filter(t=>t.id!==id);saveTasks();renderAll();
+}
+function renderTasks(){
+ const html=tasks.map(t=>`<div class="task ${t.done?"done":""}">
+ <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})">
+ <span><strong>${escapeHTML(t.title)}</strong><br><small class="small">${escapeHTML(t.subject||"Sin asignatura")}</small></span>
+ <button class="btn ghost" onclick="deleteTask(${t.id})" aria-label="Eliminar tarea">×</button></div>`).join("");
+ $("taskList").innerHTML=html||'<p class="small">Todavía no tienes tareas. ¡Añade la primera!</p>';
+ $("homeTaskList").innerHTML=tasks.slice(0,3).map(t=>`<div style="padding:7px 0">${t.done?"✓":"○"} ${escapeHTML(t.title)}</div>`).join("")||"Todavía no tienes tareas.";
+ $("taskCount").textContent=tasks.length+" en total";
+}
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function setTimer(work,rest){
+ stopTimer();isBreak=false;timerSeconds=work*60;remaining=timerSeconds;
+ $("timerLabel").textContent="Tiempo de concentración";updateClock();
+}
+function customTimer(){
+ const n=Number($("customMinutes").value);
+ if(!Number.isInteger(n)||n<1||n>180){alert("Elige entre 1 y 180 minutos.");return}
+ setTimer(n,5);
+}
+function updateClock(){
+ const m=Math.floor(remaining/60),s=remaining%60;
+ $("clock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+ $("timerStart").textContent=running?"Pausar":"Empezar";
 }
 function toggleTimer(){
- if(running){clearInterval(interval);running=false;$('startBtn').textContent='Continuar';return}
- if(remaining<=0)resetTimer();
- running=true;$('startBtn').textContent='Pausar';
- interval=setInterval(()=>{
-  remaining--;display();
+ if(running){stopTimer();return}
+ running=true;updateClock();
+ timerInterval=setInterval(()=>{
+  remaining--;updateClock();
   if(remaining<=0){
-   clearInterval(interval);running=false;
-   if(!breakMode){
-    records[today()]=(records[today()]||0)+study;
-    sessions++;save();
-    alert('¡Enhorabuena! Has completado tu sesión de estudio.');
-    breakMode=true;seconds=rest*60;remaining=seconds;
+   stopTimer();
+   if(!isBreak){
+    sessions.push({date:todayKey(),minutes:Math.round(timerSeconds/60)});
+    saveSessions();renderAll();
+    alert("¡Sesión completada! Tómate un descanso.");
+    isBreak=true;timerSeconds=5*60;remaining=timerSeconds;
+    $("timerLabel").textContent="Tiempo de descanso";
    }else{
-    alert('¡Descanso terminado! Puedes volver a estudiar.');
-    breakMode=false;seconds=study*60;remaining=seconds;
+    alert("Descanso terminado. ¡Buen trabajo!");
+    isBreak=false;timerSeconds=25*60;remaining=timerSeconds;
+    $("timerLabel").textContent="Tiempo de concentración";
    }
-   $('startBtn').textContent='Empezar';display();update();
+   updateClock();
   }
  },1000);
 }
-function resetTimer(){
- clearInterval(interval);running=false;breakMode=false;seconds=study*60;remaining=seconds;
- $('startBtn').textContent='Empezar';display();
+function stopTimer(){running=false;if(timerInterval)clearInterval(timerInterval);timerInterval=null;updateClock()}
+function resetTimer(){stopTimer();remaining=timerSeconds;updateClock()}
+function changeTheme(theme){
+ localStorage.setItem("focusStudyTheme",theme);applyTheme();
 }
-function setMode(a,b,btn){
- resetTimer();study=a;rest=b;
- document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('selected'));
- btn.classList.add('selected');
-}
-function customMode(){
- let n=Number($('customMinutes').value);
- if(!Number.isInteger(n)||n<1||n>180){alert('Elige entre 1 y 180 minutos.');return}
- study=n;resetTimer();
- document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('selected'));
-}
-function addTask(){
- let v=$('taskInput').value.trim();
- if(!v)return;
- tasks.push({text:v,done:false});$('taskInput').value='';save();update();
-}
-function toggleTask(i){tasks[i].done=!tasks[i].done;save();update()}
-function deleteTask(i){tasks.splice(i,1);save();update()}
-function renderTasks(){
- let html=tasks.map((t,i)=>'<div class="task '+(t.done?'done':'')+'"><input type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+i+')"><span style="flex:1">'+escapeHTML(t.text)+'</span><button class="secondary" onclick="deleteTask('+i+')" style="padding:7px 10px">×</button></div>').join('');
- $('taskList').innerHTML=html||'<p>No tienes tareas todavía.</p>';
- $('homeTasks').innerHTML=tasks.length?tasks.filter(t=>!t.done).slice(0,3).map(t=>'• '+escapeHTML(t.text)).join('<br>'):'No tienes tareas pendientes.';
- $('taskCount').textContent=tasks.length+' tareas';
-}
-function escapeHTML(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function saveProfile(){
- user=$('userName').value.trim();
- localStorage.setItem('fs_user',user);update();alert('Nombre guardado.');
+function applyTheme(){
+ const theme=localStorage.getItem("focusStudyTheme")||"light";
+ const dark=theme==="dark"||(theme==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
+ document.body.classList.toggle("dark",dark);$("themeSelect").value=theme;
 }
 function saveGoal(){
- let n=Number($('dailyGoal').value);
- if(!Number.isInteger(n)||n<15||n>600){alert('Elige un objetivo entre 15 y 600 minutos.');return}
- goal=n;localStorage.setItem('fs_goal',goal);update();alert('Objetivo actualizado.');
+ const n=Number($("goalInput").value);
+ if(!Number.isInteger(n)||n<15||n>720){alert("Elige un objetivo entre 15 y 720 minutos.");return}
+ goal=n;localStorage.setItem("focusStudyGoal",goal);renderAll();
 }
-function update(){
- let t=total(),todayTime=records[today()]||0;
- $('homeTime').textContent=todayTime+' min';
- $('homeSessions').textContent=sessions;
- $('totalTime').textContent=t+' min';
- $('totalSessions').textContent=sessions;
- $('completedTasks').textContent=tasks.filter(x=>x.done).length;
- $('goalStat').textContent=goal+' min';
- $('goalLabel').textContent=goal+' min';
- $('goalBar').style.width=Math.min(100,todayTime/goal*100)+'%';
- $('goalText').textContent=todayTime>=goal?'¡Has alcanzado tu objetivo!':'Llevas '+todayTime+' de '+goal+' minutos.';
- $('progressText').textContent='Has estudiado '+t+' minutos en total y completado '+sessions+' sesiones.';
- $('userName').value=user;
- $('dailyGoal').value=goal;
- $('avatar').textContent=user?user.charAt(0).toUpperCase():'F';
- renderTasks();renderChart();
- } 
-function renderChart(){
- let days=['D','L','M','X','J','V','S'];
- let now=new Date(),arr=[];
- for(let i=6;i>=0;i--){
-  let d=new Date(now);d.setDate(now.getDate()-i);
-  let key=d.toISOString().slice(0,10);
-  arr.push({day:days[d.getDay()],value:records[key]||0});
- }
- let max=Math.max(60,...arr.map(x=>x.value));
- $('chart').innerHTML=arr.map(x=>'<div class="bar-wrap"><div class="bar" style="height:'+Math.max(3,x.value/max*100)+'%"></div><span>'+x.day+'</span></div>').join('');
+function savePhoto(event){
+ const file=event.target.files[0];if(!file)return;
+ if(!file.type.startsWith("image/")){alert("Selecciona una imagen.");return}
+ if(file.size>5*1024*1024){alert("La imagen debe pesar menos de 5 MB.");return}
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const img=new Image();
+  img.onload=()=>{
+   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+   canvas.width=300;canvas.height=300;
+   const side=Math.min(img.width,img.height);
+   ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,300,300);
+   const photo=canvas.toDataURL("image/jpeg",.8);
+   localStorage.setItem("focusStudyPhoto",photo);refreshProfile();
+  };
+  img.src=reader.result;
+ };
+ reader.readAsDataURL(file);
 }
-display();update();
-</script>
- 
-<!-- CONEXION CON SUPABASE -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-<style>
-#accountBox {
-  position: fixed;
-  top: 15px;
-  right: 15px;
-  z-index: 9999;
-  font-family: Arial, sans-serif;
+function refreshProfile(){
+ const name=localStorage.getItem("focusStudyName")||(currentUser?.email?.split("@")[0])||"Mi perfil";
+ $("profileName").textContent=name;
+ $("profileEmail").textContent=currentUser?.email||"No has iniciado sesión";
+ const photo=localStorage.getItem("focusStudyPhoto");
+ $("profileAvatar").innerHTML=photo?`<img src="${photo}" alt="Foto de perfil">`:escapeHTML(name.charAt(0).toUpperCase());
+ $("accountButton").innerHTML=photo?`<img src="${photo}" alt="">`:escapeHTML(currentUser?.email?.charAt(0).toUpperCase()||"?");
+ $("authCard").classList.toggle("hidden",!!currentUser);
+ $("logoutButton").classList.toggle("hidden",!currentUser);
 }
-#accountBox button {
-  background: #8b5cf6;
-  color: white;
-  border: 0;
-  border-radius: 10px;
-  padding: 11px 16px;
-  font-weight: bold;
+function message(text){$("accountMessage").textContent=text}
+async function signUp(){
+ if(!supabaseClient){message("No se pudo conectar con el servicio de cuentas.");return}
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||password.length<6){message("Introduce un correo y una contraseña de al menos 6 caracteres.");return}
+ const {error}=await supabaseClient.auth.signUp({email,password});
+ message(error?error.message:"Cuenta creada. Revisa tu correo para confirmar el registro.");
 }
-#accountPanel {
-  display: none;
-  position: fixed;
-  inset: 0;
-  z-index: 10000;
-  background: rgba(0,0,0,.85);
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
+async function signIn(){
+ if(!supabaseClient){message("No se pudo conectar con el servicio de cuentas.");return}
+ const email=$("email").value.trim(),password=$("password").value;
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){message(error.message);return}
+ currentUser=data.user;refreshProfile();message("Sesión iniciada correctamente.");
 }
-#accountCard {
-  background: #201b2d;
-  color: white;
-  padding: 24px;
-  border-radius: 18px;
-  width: 100%;
-  max-width: 360px;
-  box-sizing: border-box;
+async function signOut(){
+ if(!supabaseClient)return;
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){message(error.message);return}
+ currentUser=null;refreshProfile();message("Has cerrado sesión.");
 }
-#accountCard input {
-  display: block;
-  width: 100%;
-  box-sizing: border-box;
-  margin: 12px 0;
-  padding: 13px;
-  border-radius: 9px;
-  border: 1px solid #66558a;
-  background: #302840;
-  color: white;
+function exportData(){
+ const data={tasks,sessions,goal,exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="focus-study-datos.json";a.click();URL.revokeObjectURL(url);
 }
-#accountCard button {
-  width: 100%;
-  margin-top: 10px;
-  padding: 12px;
-  border: 0;
-  border-radius: 9px;
-  background: #8b5cf6;
-  color: white;
-  font-weight: bold;
+async function initAuth(){
+ if(!supabaseClient){refreshProfile();return}
+ const {data}=await supabaseClient.auth.getSession();
+ currentUser=data.session?.user||null;refreshProfile();
+ supabaseClient.auth.onAuthStateChange((_event,session)=>{
+  currentUser=session?.user||null;refreshProfile();
+ });
 }
-#accountMessage {
-  font-size: 13px;
-  line-height: 1.5;
-}
- #accountButton {
-  width: 42px;
-  height: 42px;
-  min-width: 42px;
-  padding: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-#accountButton img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  display: block;
-}
- 
-</style>
-
-<div id="accountBox">
- <button id="accountButton" onclick="openAccount()">Mi cuenta</button>
-</div>
-
-
-<div id="accountPanel">
-  <div id="accountCard">
-    <h2>Mi perfil</h2>
-    <p>Tu espacio personal en Focus-Study.</p>
-
-    <div id="profileInfo" style="display:none; text-align:center; margin:20px 0;">
-      <div id="profileAvatar" style="width:65px;height:65px;border-radius:50%;background:#8054dc;color:white;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;margin:0 auto 12px;">F</div>
-     <input
-  type="file"
-  id="profilePhotoInput"
-  accept="image/*"
-  onchange="saveProfilePhoto(event)"
-  style="display:none;"
->
-
-<button onclick="document.getElementById('profilePhotoInput').click()">
-  Cambiar foto
-</button>
-      <h3 id="profileName">Mi usuario</h3>
-      <input id="newProfileName" type="text" placeholder="Escribe tu nombre" style="margin:10px 0;">
-     <button onclick="saveProfileName()">Guardar nombre</button>
-     <button id="editProfileName" onclick="editName()" style="display:none;">
-  Cambiar nombre
-</button>
-      <p id="profileEmail"></p>
-      <p style="background:#29233b;padding:10px;border-radius:10px;">Plan actual: <strong>Gratis</strong></p>
-    </div>
-
-    <div id="loginInfo">
-      <input id="accountEmail" type="email" placeholder="Correo electrónico">
-      <input id="accountPassword" type="password" placeholder="Contraseña">
-      <button onclick="registerAccount()">Crear cuenta</button>
-      <button onclick="loginAccount()">Iniciar sesión</button>
-    </div>
-
-    <button onclick="logoutAccount()">Cerrar sesión</button>
-    <button onclick="closeAccount()" style="background:#51465f">Cerrar ventana</button>
-    <p id="accountMessage"></p>
-  </div>
-</div>
-
-<script>
-const supabaseClient = window.supabase.createClient(
-  "https://yochsdjmloifeipurybx.supabase.co",
-  "sb_publishable_fRilJE7lABHSPipU12feMA_teKuE4EL"
-);
-
-async function openAccount() {
-  document.getElementById("accountPanel").style.display = "flex";
-  await updateAccount();
-}
- 
-function saveProfilePhoto(event) {
-  const file = event.target.files[0];
-
-  if (!file) return;
-
-  if (!file.type.startsWith("image/")) {
-    showAccountMessage("Selecciona una imagen válida.");
-    return;
-  }
-
-  const reader = new FileReader();
-
-  reader.onload = function(e) {
-    const img = new Image();
-
-    img.onload = function() {
-      const canvas = document.createElement("canvas");
-      const size = 300;
-
-      canvas.width = size;
-      canvas.height = size;
-
-      const ctx = canvas.getContext("2d");
-      const scale = Math.max(size / img.width, size / img.height);
-      const width = img.width * scale;
-      const height = img.height * scale;
-
-      ctx.drawImage(
-        img,
-        (size - width) / 2,
-        (size - height) / 2,
-        width,
-        height
-      );
-
-      const photo = canvas.toDataURL("image/jpeg", 0.75);
-
-      try {
-        localStorage.setItem("focusStudyPhoto", photo);
-        document.getElementById("profileAvatar").innerHTML =
-          `<img src="${photo}" style="width:65px;height:65px;border-radius:50%;object-fit:cover;">`;
-const accountButton = document.getElementById("accountButton");
-
-  reader.readAsDataURL(file);
-} 
- 
-function editName() {
-  const input = document.getElementById("newProfileName");
-  const saveButton = document.querySelector(
-    '#profileInfo button[onclick="saveProfileName()"]'
-  );
-  const editButton = document.getElementById("editProfileName");
-
-  input.style.display = "block";
-  input.value = localStorage.getItem("focusStudyName") || "";
-  saveButton.style.display = "block";
-  editButton.style.display = "none";
-}
- 
-function saveProfileName() {
-  const name = document.getElementById("newProfileName").value.trim();
-
-  if (!name) {
-    showAccountMessage("Escribe un nombre antes de guardar.");
-    return;
-  }
-
-  localStorage.setItem("focusStudyName", name);
-  document.getElementById("profileName").textContent = name;
-  showAccountMessage("Nombre guardado correctamente.");
-}
- 
- function renderAccount(user) {
-  const button = document.getElementById("accountButton");
-  const profileInfo = document.getElementById("profileInfo");
-  const loginInfo = document.getElementById("loginInfo");
-  const logoutButton = document.querySelector(
-    '#accountCard button[onclick="logoutAccount()"]'
-  );
-
-  if (user) {
-    const email = user.email || "";
-    const initial = email.charAt(0).toUpperCase();
-
-    const savedPhoto = localStorage.getItem("focusStudyPhoto");
-
-if (savedPhoto) {
-  button.innerHTML = `<img src="${savedPhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
-} else {
-  button.textContent = initial;
-}
-
-button.title = email;
-    profileInfo.style.display = "block";
-    loginInfo.style.display = "none";
-    logoutButton.style.display = "block";
-   
-    documen .getElementById("profileName").textContent =
-  localStorage.getItem("focusStudyName") || email.split("@")[0];
-   const savedName = localStorage.getItem("focusStudyName");
-
-document.getElementById("newProfileName").style.display =
-  savedName ? "none" : "block";
-
-document.querySelector('#profileInfo button[onclick="saveProfileName()"]').style.display =
-  savedName ? "none" : "block";
-
-document.getElementById("editProfileName").style.display =
-  savedName ? "block" : "none";
-    document.getElementById("profileEmail").textContent = email;
-    showAccountMessage("Sesión iniciada correctamente.");
-  } else {
-    button.textContent = "Mi cuenta";
-    button.title = "";
-    profileInfo.style.display = "none";
-    loginInfo.style.display = "block";
-    logoutButton.style.display = "none";
-    showAccountMessage("Todavía no has iniciado sesión.");
-  }
-}
- 
-function closeAccount() {
-  document.getElementById("accountPanel").style.display = "none";
-}
-
-async function registerAccount() {
-  const email = document.getElementById("accountEmail").value.trim();
-  const password = document.getElementById("accountPassword").value;
-
-  if (!email || password.length < 8) {
-    showAccountMessage("Introduce un correo y una contraseña de al menos 8 caracteres.");
-    return;
-  }
-
-  const { error } = await supabaseClient.auth.signUp({
-  email,
-  password,
-  options: {
-    emailRedirectTo: "https://r4mwy9rywy-boop.github.io/Focus-study-/"
-  }
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{
+ if(localStorage.getItem("focusStudyTheme")==="system")applyTheme();
 });
-  if (error) {
-    showAccountMessage(error.message);
-  } else {
-    showAccountMessage("¡Registro iniciado! Revisa tu correo para confirmar la cuenta.");
-  }
-}
-
-async function loginAccount() {
-  const email = document.getElementById("accountEmail").value.trim();
-  const password = document.getElementById("accountPassword").value;
-
-  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-
-  if (error) {
-    showAccountMessage(error.message);
-  } else {
-    showAccountMessage("¡Has iniciado sesión correctamente!");
-  }
-}
-
-async function logoutAccount() {
-  const { error } = await supabaseClient.auth.signOut();
-  showAccountMessage(error ? error.message : "Sesión cerrada.");
-}
-
-async function updateAccount() {
-  const { data } = await supabaseClient.auth.getUser();
-  const button = document.getElementById("accountButton");
-
-  const profileInfo = document.getElementById("profileInfo");
-  const loginInfo = document.getElementById("loginInfo");
-
-  if (data.user) {
-    const email = data.user.email;
-    const initial = email.charAt(0).toUpperCase();
-
-    button.textContent = initial;
-    button.title = email;
-
-    profileInfo.style.display = "block";
-    loginInfo.style.display = "none";
-
-    const savedPhoto = localStorage.getItem("focusStudyPhoto");
-
-if (savedPhoto) {
-  document.getElementById("profileAvatar").innerHTML =
-    `<img src="${savedPhoto}" style="width:65px;height:65px;border-radius:50%;object-fit:cover;">`;
-} else {
-  document.getElementById("profileAvatar").textContent = initial;
-}
-   
-    const savedName = localStorage.getItem("focusStudyName");
-
-document.getElementById("profileName").textContent =
-  savedName || email.split("@")[0];
-    document.getElementById("newProfileName").style.display = "none";
-    document.querySelector('#profileInfo button[onclick="saveProfileName()"]').style.display = "none";
-   document.getElementById("editProfileName").style.display = "block";
-    document.getElementById("profileEmail").textContent = email;
-
-    showAccountMessage("Sesión iniciada correctamente.");
-  } else {
-    button.textContent = "Mi cuenta";
-    button.title = "";
-
-    profileInfo.style.display = "none";
-    loginInfo.style.display = "block";
-
-    showAccountMessage("Todavía no has iniciado sesión.");
-  }
-}
-function showAccountMessage(message) {
-  document.getElementById("accountMessage").textContent = message;
-}
-
-supabaseClient.auth.onAuthStateChange((event, session) => {
-  renderAccount(session ? session.user : null);
-});
+applyTheme();renderAll();updateClock();initAuth();
 </script>
-
 </body>
 </html>
