@@ -497,18 +497,7 @@ function showAccountMessage(message) {
 }
 
 supabaseClient.auth.onAuthStateChange((event, session) => {
-  const button = document.getElementById("accountButton");
-
-  if (session && session.user) {
-    const email = session.user.email;
-    const initial = email.charAt(0).toUpperCase();
-
-    button.textContent = initial;
-    button.title = email;
-  } else {
-    button.textContent = "Mi cuenta";
-    button.title = "";
-  }
+  renderAccount(session ? session.user : null);
 });
 </script>
 
