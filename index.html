@@ -534,8 +534,15 @@ function saveProfileName() {
     const email = user.email || "";
     const initial = email.charAt(0).toUpperCase();
 
-    button.textContent = initial;
-    button.title = email;
+    const savedPhoto = localStorage.getItem("focusStudyPhoto");
+
+if (savedPhoto) {
+  button.innerHTML = `<img src="${savedPhoto}" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">`;
+} else {
+  button.textContent = initial;
+}
+
+button.title = email;
     profileInfo.style.display = "block";
     loginInfo.style.display = "none";
     logoutButton.style.display = "block";
