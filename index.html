@@ -451,18 +451,35 @@ async function updateAccount() {
   const { data } = await supabaseClient.auth.getUser();
   const button = document.getElementById("accountButton");
 
+  const profileInfo = document.getElementById("profileInfo");
+  const loginInfo = document.getElementById("loginInfo");
+
   if (data.user) {
-    const initial = data.user.email.charAt(0).toUpperCase();
+    const email = data.user.email;
+    const initial = email.charAt(0).toUpperCase();
+
     button.textContent = initial;
-    button.title = data.user.email;
-    showAccountMessage("Sesión iniciada: " + data.user.email);
+    button.title = email;
+
+    profileInfo.style.display = "block";
+    loginInfo.style.display = "none";
+
+    document.getElementById("profileAvatar").textContent = initial;
+    document.getElementById("profileName").textContent =
+      email.split("@")[0];
+    document.getElementById("profileEmail").textContent = email;
+
+    showAccountMessage("Sesión iniciada correctamente.");
   } else {
     button.textContent = "Mi cuenta";
     button.title = "";
+
+    profileInfo.style.display = "none";
+    loginInfo.style.display = "block";
+
     showAccountMessage("Todavía no has iniciado sesión.");
   }
 }
-
 function showAccountMessage(message) {
   document.getElementById("accountMessage").textContent = message;
 }
