@@ -551,8 +551,10 @@ async function updateAccount() {
     loginInfo.style.display = "none";
 
     document.getElementById("profileAvatar").textContent = initial;
-    document.getElementById("profileName").textContent =
-      email.split("@")[0];
+    const savedName = localStorage.getItem("focusStudyName");
+
+document.getElementById("profileName").textContent =
+  savedName || email.split("@")[0];
     document.getElementById("newProfileName").style.display = "none";
     document.querySelector('#profileInfo button[onclick="saveProfileName()"]').style.display = "none";
    document.getElementById("editProfileName").style.display = "block";
