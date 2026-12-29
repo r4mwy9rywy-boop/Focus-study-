@@ -397,9 +397,9 @@ const supabaseClient = window.supabase.createClient(
   "sb_publishable_fRilJE7lABHSPipU12feMA_teKuE4EL"
 );
 
-function openAccount() {
+async function openAccount() {
   document.getElementById("accountPanel").style.display = "flex";
-  updateAccount();
+  await updateAccount();
 }
 
 function closeAccount() {
