@@ -123,6 +123,36 @@ nav button.active b{transform:translateY(-2px)}
 .setting{padding:15px 0;border-bottom:1px solid var(--border)}
 .setting:last-child{border:0}
 .section-label{font-size:11px;letter-spacing:1.5px;font-weight:850;color:var(--primary)}
+
+/* ESTADÍSTICAS */
+.chart{
+ display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:9px;align-items:end;height:170px;margin-top:22px;
+}
+.chart-day{
+ display:flex;flex-direction:column;align-items:center;
+ justify-content:flex-end;height:100%;min-width:0;gap:8px;
+}
+.chart-track{
+ height:125px;width:100%;max-width:34px;
+ background:var(--soft);border-radius:12px;
+ display:flex;align-items:flex-end;overflow:hidden;
+}
+.chart-fill{
+ width:100%;min-height:0;
+ background:linear-gradient(180deg,#a78bfa,#7555dc);
+ border-radius:12px;transition:height .35s ease;
+}
+.chart-label{font-size:10px;color:var(--muted);font-weight:700}
+.chart-value{font-size:10px;color:var(--text);font-weight:750}
+.chart-legend{display:flex;align-items:center;gap:7px;margin-top:17px}
+.chart-dot{width:9px;height:9px;border-radius:50%;background:var(--primary)}
+.stat-highlight{
+ background:linear-gradient(135deg,#6848c9,#987be8);
+ color:white;border:0;
+}
+.stat-highlight .small{color:#eee5ff}
+.stat-highlight strong{color:white}
 @media(min-width:600px){
  .app{padding-top:30px}
  .grid{grid-template-columns:repeat(2,1fr)}
@@ -194,14 +224,53 @@ nav button.active b{transform:translateY(-2px)}
 </section>
 
 <section class="view" id="progressPage">
- <div class="section-label">TUS RESULTADOS</div><h1>Tu progreso</h1>
+ <div class="section-label">TUS RESULTADOS</div>
+ <h1>Tu progreso</h1>
+
  <div class="grid">
   <div class="stat"><span class="small">Minutos hoy</span><strong id="statMinutes">0</strong></div>
-  <div class="stat"><span class="small">Sesiones completadas</span><strong id="statSessions">0</strong></div>
+  <div class="stat"><span class="small">Sesiones hoy</span><strong id="statSessions">0</strong></div>
   <div class="stat"><span class="small">Tareas terminadas</span><strong id="statTasks">0</strong></div>
   <div class="stat"><span class="small">Objetivo diario</span><strong id="statGoal">120 min</strong></div>
  </div>
- <div class="card"><h2>Objetivo diario</h2><p id="progressText">0% completado</p><div class="progress"><div id="progressBar"></div></div></div>
+
+ <div class="card">
+  <div class="section-label">RESUMEN GENERAL</div>
+  <h2 style="margin-top:9px">Tu constancia</h2>
+  <div class="grid">
+   <div class="stat stat-highlight">
+    <span class="small">Tiempo total</span>
+    <strong id="totalStudyTime">0 min</strong>
+   </div>
+   <div class="stat">
+    <span class="small">Racha actual</span>
+    <strong id="studyStreak">0 días</strong>
+   </div>
+   <div class="stat">
+    <span class="small">Sesiones totales</span>
+    <strong id="totalSessions">0</strong>
+   </div>
+   <div class="stat">
+    <span class="small">Media diaria esta semana</span>
+    <strong id="weeklyAverage">0 min</strong>
+   </div>
+  </div>
+ </div>
+
+ <div class="card">
+  <div class="row between">
+   <div><div class="section-label">ÚLTIMOS SIETE DÍAS</div><h2 style="margin-top:8px">Actividad semanal</h2></div>
+  </div>
+  <p id="weeklySummary">Tu actividad de esta semana aparecerá aquí.</p>
+  <div class="chart" id="weeklyChart"></div>
+  <div class="chart-legend"><span class="chart-dot"></span><span class="small">Minutos estudiados</span></div>
+ </div>
+
+ <div class="card">
+  <h2>Objetivo diario</h2>
+  <p id="progressText">0% completado</p>
+  <div class="progress"><div id="progressBar"></div></div>
+ </div>
 </section>
 
 <section class="view" id="profile">
@@ -247,7 +316,7 @@ nav button.active b{transform:translateY(-2px)}
   </div>
  </div>
  <div class="card"><h3>Bloqueo de aplicaciones</h3><p>La versión web puede organizar tus sesiones y horarios, pero no puede impedir que abras otras aplicaciones. Para el bloqueo real necesitaremos una aplicación nativa con permisos del sistema.</p><span class="small">Función nativa futura</span></div>
- <p class="small" style="text-align:center">Focus-Study · Premium 2.0</p>
+ <p class="small" style="text-align:center">Focus-Study · Premium 2.1</p>
 </section>
 </main>
 </div>
@@ -264,6 +333,7 @@ nav button.active b{transform:translateY(-2px)}
 const $ = id => document.getElementById(id);
 const DB_KEY = "focusStudyTasksV2";
 const SESSION_KEY = "focusStudySessionsV2";
+
 let tasks = JSON.parse(localStorage.getItem(DB_KEY) || "[]");
 let sessions = JSON.parse(localStorage.getItem(SESSION_KEY) || "[]");
 let goal = Number(localStorage.getItem("focusStudyGoal") || 120);
@@ -274,6 +344,7 @@ let currentUser = null;
 const SUPABASE_URL = "https://yochsdjmloifeipurybx.supabase.co";
 const SUPABASE_KEY = "sb_publishable_fRilJE7lABHSPipU12feMA_teKuE4EL";
 let supabaseClient = null;
+
 if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
  supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 }
@@ -285,14 +356,107 @@ function showPage(id){
  if(id==="profile")refreshProfile();
  renderAll();
 }
+
 function todayKey(){return new Date().toLocaleDateString("en-CA")}
 function todaySessions(){return sessions.filter(s=>s.date===todayKey())}
 function minutesToday(){return todaySessions().reduce((n,s)=>n+s.minutes,0)}
 function saveTasks(){localStorage.setItem(DB_KEY,JSON.stringify(tasks))}
 function saveSessions(){localStorage.setItem(SESSION_KEY,JSON.stringify(sessions))}
 
+/* FUNCIONES DE ESTADÍSTICAS */
+
+function dateKey(date){
+ return date.toLocaleDateString("en-CA");
+}
+
+function getWeeklyData(){
+ const now=new Date();
+ const monday=new Date(now);
+ monday.setHours(0,0,0,0);
+ const offset=(monday.getDay()+6)%7;
+ monday.setDate(monday.getDate()-offset);
+
+ const days=[];
+ for(let i=0;i<7;i++){
+  const date=new Date(monday);
+  date.setDate(monday.getDate()+i);
+  const key=dateKey(date);
+  const minutes=sessions
+   .filter(s=>s.date===key)
+   .reduce((sum,s)=>sum+(Number(s.minutes)||0),0);
+
+  days.push({
+   key,
+   label:date.toLocaleDateString("es-ES",{weekday:"short"}).replace(".",""),
+   minutes
+  });
+ }
+ return days;
+}
+
+function getTotalMinutes(){
+ return sessions.reduce((sum,s)=>sum+(Number(s.minutes)||0),0);
+}
+
+function formatStudyTime(minutes){
+ const hours=Math.floor(minutes/60);
+ const mins=minutes%60;
+ if(hours===0)return mins+" min";
+ if(mins===0)return hours+" h";
+ return hours+" h "+mins+" min";
+}
+
+function getStreak(){
+ const studiedDays=new Set(sessions.map(s=>s.date));
+ const cursor=new Date();
+ cursor.setHours(0,0,0,0);
+
+ if(!studiedDays.has(dateKey(cursor))){
+  cursor.setDate(cursor.getDate()-1);
+  if(!studiedDays.has(dateKey(cursor)))return 0;
+ }
+
+ let streak=0;
+ while(studiedDays.has(dateKey(cursor)) && streak<3650){
+  streak++;
+  cursor.setDate(cursor.getDate()-1);
+ }
+ return streak;
+}
+
+function renderStats(){
+ const days=getWeeklyData();
+ const total=getTotalMinutes();
+ const totalSessionCount=sessions.length;
+ const streak=getStreak();
+ const weeklyMinutes=days.reduce((sum,d)=>sum+d.minutes,0);
+ const average=Math.round(weeklyMinutes/7);
+ const maxMinutes=Math.max(1,...days.map(d=>d.minutes));
+
+ $("totalStudyTime").textContent=formatStudyTime(total);
+ $("totalSessions").textContent=totalSessionCount;
+ $("studyStreak").textContent=streak+" días";
+ $("weeklyAverage").textContent=average+" min";
+ $("weeklySummary").textContent=
+  formatStudyTime(weeklyMinutes)+" estudiados esta semana.";
+
+ $("weeklyChart").innerHTML=days.map(day=>{
+  const height=day.minutes>0?Math.max(5,day.minutes/maxMinutes*100):0;
+  return `
+   <div class="chart-day">
+    <span class="chart-value">${day.minutes||0}</span>
+    <div class="chart-track">
+     <div class="chart-fill" style="height:${height}%"></div>
+    </div>
+    <span class="chart-label">${escapeHTML(day.label)}</span>
+   </div>`;
+ }).join("");
+}
+
 function renderAll(){
- const minutes=minutesToday(),completed=tasks.filter(t=>t.done).length;
+ const minutes=minutesToday();
+ const completed=tasks.filter(t=>t.done).length;
+
  $("today").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
  $("homeMinutes").textContent=minutes;
  $("goalDisplay").textContent=goal;
@@ -303,161 +467,265 @@ function renderAll(){
  $("statSessions").textContent=todaySessions().length;
  $("statTasks").textContent=completed;
  $("statGoal").textContent=goal+" min";
+
  const percent=Math.min(100,Math.round(minutes/goal*100));
  $("homeProgress").style.width=percent+"%";
  $("progressBar").style.width=percent+"%";
  $("progressText").textContent=percent+"% completado";
  $("goalMessage").textContent=percent>=100?"¡Objetivo diario conseguido!":"Sigue avanzando, vas por buen camino.";
+
  const name=localStorage.getItem("focusStudyName")||"estudiante";
  $("greetingName").textContent=name;
+
  renderTasks();
+ renderStats();
 }
+
 function addTask(){
  const title=$("taskInput").value.trim();
  if(!title){alert("Escribe una tarea primero.");return}
- tasks.unshift({id:Date.now(),title,subject:$("taskSubject").value.trim(),done:false});
- saveTasks();$("taskInput").value="";$("taskSubject").value="";renderAll();
+ tasks.unshift({
+  id:Date.now(),
+  title,
+  subject:$("taskSubject").value.trim(),
+  done:false
+ });
+ saveTasks();
+ $("taskInput").value="";
+ $("taskSubject").value="";
+ renderAll();
 }
+
 function toggleTask(id){
- tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);saveTasks();renderAll();
+ tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+ saveTasks();
+ renderAll();
 }
+
 function deleteTask(id){
- tasks=tasks.filter(t=>t.id!==id);saveTasks();renderAll();
+ tasks=tasks.filter(t=>t.id!==id);
+ saveTasks();
+ renderAll();
 }
+
 function renderTasks(){
  const html=tasks.map(t=>`<div class="task ${t.done?"done":""}">
  <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})">
  <span><strong>${escapeHTML(t.title)}</strong><br><small class="small">${escapeHTML(t.subject||"Sin asignatura")}</small></span>
  <button class="btn ghost" onclick="deleteTask(${t.id})" aria-label="Eliminar tarea">×</button></div>`).join("");
+
  $("taskList").innerHTML=html||'<p class="small">Todavía no tienes tareas. ¡Añade la primera!</p>';
  $("homeTaskList").innerHTML=tasks.slice(0,3).map(t=>`<div style="padding:7px 0">${t.done?"✓":"○"} ${escapeHTML(t.title)}</div>`).join("")||"Todavía no tienes tareas.";
  $("taskCount").textContent=tasks.length+" en total";
 }
+
 function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ return String(value).replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
+
 function setTimer(work,rest){
- stopTimer();isBreak=false;breakMinutes=rest;
- timerSeconds=work*60;remaining=timerSeconds;
- $("timerLabel").textContent="Tiempo de concentración";updateClock();
+ stopTimer();
+ isBreak=false;
+ breakMinutes=rest;
+ timerSeconds=work*60;
+ remaining=timerSeconds;
+ $("timerLabel").textContent="Tiempo de concentración";
+ updateClock();
 }
+
 function customTimer(){
  const n=Number($("customMinutes").value);
- if(!Number.isInteger(n)||n<1||n>180){alert("Elige entre 1 y 180 minutos.");return}
+ if(!Number.isInteger(n)||n<1||n>180){
+  alert("Elige entre 1 y 180 minutos.");
+  return;
+ }
  setTimer(n,5);
 }
+
 function updateClock(){
  const m=Math.floor(remaining/60),s=remaining%60;
  $("clock").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
  $("timerStart").textContent=running?"Pausar":"Empezar";
 }
+
 function toggleTimer(){
  if(running){stopTimer();return}
- running=true;updateClock();
+ running=true;
+ updateClock();
+
  timerInterval=setInterval(()=>{
-  remaining--;updateClock();
+  remaining--;
+  updateClock();
+
   if(remaining<=0){
    stopTimer();
+
    if(!isBreak){
-    sessions.push({date:todayKey(),minutes:Math.round(timerSeconds/60)});
-    saveSessions();renderAll();
+    sessions.push({
+     date:todayKey(),
+     minutes:Math.round(timerSeconds/60)
+    });
+    saveSessions();
+    renderAll();
     alert("¡Sesión completada! Tómate un descanso.");
-    isBreak=true;timerSeconds=breakMinutes*60;remaining=timerSeconds;
+
+    isBreak=true;
+    timerSeconds=breakMinutes*60;
+    remaining=timerSeconds;
     $("timerLabel").textContent="Tiempo de descanso";
    }else{
     alert("Descanso terminado. ¡Buen trabajo!");
-    isBreak=false;timerSeconds=25*60;remaining=timerSeconds;
+    isBreak=false;
+    timerSeconds=25*60;
+    remaining=timerSeconds;
     $("timerLabel").textContent="Tiempo de concentración";
    }
    updateClock();
   }
  },1000);
 }
-function stopTimer(){running=false;if(timerInterval)clearInterval(timerInterval);timerInterval=null;updateClock()}
-function resetTimer(){stopTimer();remaining=timerSeconds;updateClock()}
+
+function stopTimer(){
+ running=false;
+ if(timerInterval)clearInterval(timerInterval);
+ timerInterval=null;
+ updateClock();
+}
+
+function resetTimer(){
+ stopTimer();
+ remaining=timerSeconds;
+ updateClock();
+}
 
 function changeTheme(theme){
- localStorage.setItem("focusStudyTheme",theme);applyTheme();
+ localStorage.setItem("focusStudyTheme",theme);
+ applyTheme();
 }
+
 function applyTheme(){
  const theme=localStorage.getItem("focusStudyTheme")||"light";
  const dark=theme==="dark"||(theme==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);
  document.body.classList.toggle("dark",dark);
  if($("themeSelect"))$("themeSelect").value=theme;
 }
+
 function saveGoal(){
  const n=Number($("goalInput").value);
- if(!Number.isInteger(n)||n<15||n>720){alert("Elige un objetivo entre 15 y 720 minutos.");return}
- goal=n;localStorage.setItem("focusStudyGoal",goal);renderAll();
+ if(!Number.isInteger(n)||n<15||n>720){
+  alert("Elige un objetivo entre 15 y 720 minutos.");
+  return;
+ }
+ goal=n;
+ localStorage.setItem("focusStudyGoal",goal);
+ renderAll();
 }
+
 function savePhoto(event){
- const file=event.target.files[0];if(!file)return;
+ const file=event.target.files[0];
+ if(!file)return;
  if(!file.type.startsWith("image/")){alert("Selecciona una imagen.");return}
  if(file.size>5*1024*1024){alert("La imagen debe pesar menos de 5 MB.");return}
+
  const reader=new FileReader();
  reader.onload=()=>{
   const img=new Image();
   img.onload=()=>{
-   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
-   canvas.width=300;canvas.height=300;
+   const canvas=document.createElement("canvas");
+   const ctx=canvas.getContext("2d");
+   canvas.width=300;
+   canvas.height=300;
    const side=Math.min(img.width,img.height);
    ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,300,300);
    const photo=canvas.toDataURL("image/jpeg",.8);
-   localStorage.setItem("focusStudyPhoto",photo);refreshProfile();
+   localStorage.setItem("focusStudyPhoto",photo);
+   refreshProfile();
   };
   img.src=reader.result;
  };
  reader.readAsDataURL(file);
 }
+
 function refreshProfile(){
  const name=localStorage.getItem("focusStudyName")||(currentUser?.email?.split("@")[0])||"Mi perfil";
  $("profileName").textContent=name;
  $("profileEmail").textContent=currentUser?.email||"No has iniciado sesión";
+
  const photo=localStorage.getItem("focusStudyPhoto");
  $("profileAvatar").innerHTML=photo?`<img src="${photo}" alt="Foto de perfil">`:escapeHTML(name.charAt(0).toUpperCase());
  $("accountButton").innerHTML=photo?`<img src="${photo}" alt="">`:escapeHTML(currentUser?.email?.charAt(0).toUpperCase()||"?");
+
  $("authCard").classList.toggle("hidden",!!currentUser);
  $("logoutButton").classList.toggle("hidden",!currentUser);
 }
+
 function message(text){$("accountMessage").textContent=text}
+
 async function signUp(){
  if(!supabaseClient){message("No se pudo conectar con el servicio de cuentas.");return}
- const email=$("email").value.trim(),password=$("password").value;
- if(!email||password.length<6){message("Introduce un correo y una contraseña de al menos 6 caracteres.");return}
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ if(!email||password.length<6){
+  message("Introduce un correo y una contraseña de al menos 6 caracteres.");
+  return;
+ }
  const {error}=await supabaseClient.auth.signUp({email,password});
  message(error?error.message:"Cuenta creada. Revisa tu correo para confirmar el registro.");
 }
+
 async function signIn(){
  if(!supabaseClient){message("No se pudo conectar con el servicio de cuentas.");return}
- const email=$("email").value.trim(),password=$("password").value;
+ const email=$("email").value.trim();
+ const password=$("password").value;
  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
  if(error){message(error.message);return}
- currentUser=data.user;refreshProfile();message("Sesión iniciada correctamente.");
+ currentUser=data.user;
+ refreshProfile();
+ message("Sesión iniciada correctamente.");
 }
+
 async function signOut(){
  if(!supabaseClient)return;
  const {error}=await supabaseClient.auth.signOut();
  if(error){message(error.message);return}
- currentUser=null;refreshProfile();message("Has cerrado sesión.");
+ currentUser=null;
+ refreshProfile();
+ message("Has cerrado sesión.");
 }
+
 function exportData(){
  const data={tasks,sessions,goal,exportedAt:new Date().toISOString()};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="focus-study-datos.json";a.click();URL.revokeObjectURL(url);
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="focus-study-datos.json";
+ a.click();
+ URL.revokeObjectURL(url);
 }
+
 async function initAuth(){
  if(!supabaseClient){refreshProfile();return}
  const {data}=await supabaseClient.auth.getSession();
- currentUser=data.session?.user||null;refreshProfile();
+ currentUser=data.session?.user||null;
+ refreshProfile();
+
  supabaseClient.auth.onAuthStateChange((_event,session)=>{
-  currentUser=session?.user||null;refreshProfile();
+  currentUser=session?.user||null;
+  refreshProfile();
  });
 }
+
 window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{
  if(localStorage.getItem("focusStudyTheme")==="system")applyTheme();
 });
-applyTheme();renderAll();updateClock();initAuth();
+
+applyTheme();
+renderAll();
+updateClock();
+initAuth();
 </script>
 </body>
 </html>
