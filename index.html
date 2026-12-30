@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#7555dc">
-<title>Focus-Study Premium</title>
+<title>Focus-Study Premium 2.2</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{
@@ -22,12 +22,11 @@ body.dark{
 body{
  margin:0;background:var(--bg);color:var(--text);
  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- transition:background .25s,color .25s;
- -webkit-font-smoothing:antialiased;
+ transition:background .25s,color .25s;-webkit-font-smoothing:antialiased;
 }
 button,input,select{font:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.app{max-width:680px;margin:auto;min-height:100vh;padding:18px 17px 110px}
+.app{max-width:680px;margin:auto;min-height:100vh;padding:18px 17px 115px}
 header{display:flex;justify-content:space-between;align-items:center;margin:8px 0 30px}
 .logo{font-size:20px;font-weight:900;letter-spacing:-.8px}
 .logo span{color:var(--primary)}
@@ -44,11 +43,10 @@ p{color:var(--muted);line-height:1.55;font-size:14px}
 .small{font-size:12px;color:var(--muted)}
 .card{
  background:var(--panel);border:1px solid var(--border);
- border-radius:23px;padding:19px;margin:15px 0;
- box-shadow:var(--shadow);
+ border-radius:23px;padding:19px;margin:15px 0;box-shadow:var(--shadow);
 }
 .hero{
- background:linear-gradient(135deg,#6342c8 0%,#8060df 55%,#a28aef 100%);
+ background:linear-gradient(135deg,#6342c8,#8060df 55%,#a28aef);
  color:white;border:0;box-shadow:0 14px 35px rgba(113,79,207,.2);
  padding:23px;position:relative;overflow:hidden;
 }
@@ -69,13 +67,11 @@ p{color:var(--muted);line-height:1.55;font-size:14px}
 .btn.secondary{background:var(--soft);color:var(--primary)}
 .btn.ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
 .btn.danger{background:#d94b67;color:white}
+.btn.small-btn{padding:8px 11px;font-size:12px}
 .row{display:flex;align-items:center;gap:10px}
 .between{justify-content:space-between}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{
- background:var(--soft);padding:17px;border-radius:19px;
- border:1px solid var(--border);
-}
+.stat{background:var(--soft);padding:17px;border-radius:19px;border:1px solid var(--border)}
 .stat strong{font-size:25px;display:block;margin-top:7px;letter-spacing:-.7px}
 input,select{
  width:100%;padding:14px;border:1px solid var(--border);
@@ -85,20 +81,18 @@ input,select{
 input:focus,select:focus{border-color:var(--primary);box-shadow:0 0 0 3px #8c6ce51c}
 label{font-size:13px;font-weight:700}
 nav{
- position:fixed;bottom:0;left:0;right:0;
- background:var(--panel);border-top:1px solid var(--border);
- display:flex;justify-content:space-around;
- padding:10px 3px calc(10px + env(safe-area-inset-bottom));
+ position:fixed;bottom:0;left:0;right:0;background:var(--panel);
+ border-top:1px solid var(--border);display:flex;justify-content:space-around;
+ padding:9px 2px calc(9px + env(safe-area-inset-bottom));
  z-index:5;backdrop-filter:blur(18px);
 }
 nav button{
  background:none;border:0;color:var(--muted);font-size:10px;
  display:flex;flex-direction:column;align-items:center;gap:5px;
- min-width:55px;padding:3px 4px;
+ min-width:0;flex:1;padding:3px 1px;
 }
-nav button b{font-size:22px;font-weight:500;line-height:1}
+nav button b{font-size:21px;font-weight:500;line-height:1}
 nav button.active{color:var(--primary);font-weight:850}
-nav button.active b{transform:translateY(-2px)}
 .view{display:none;animation:appear .22s ease}
 .view.active{display:block}
 @keyframes appear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
@@ -106,11 +100,24 @@ nav button.active b{transform:translateY(-2px)}
 .clock{font-size:58px;font-weight:900;letter-spacing:-3px;margin:27px 0}
 .modes{display:flex;justify-content:center;flex-wrap:wrap;gap:7px}
 .modes button{padding:10px 13px;font-size:12px}
-.task{display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border);padding:14px 0}
+.task{
+ display:flex;align-items:flex-start;gap:11px;
+ border-bottom:1px solid var(--border);padding:14px 0;
+}
 .task:last-child{border:0}
-.task input{width:19px;height:19px;margin:0;accent-color:var(--primary)}
-.task.done span{text-decoration:line-through;color:var(--muted)}
-.task span{flex:1;overflow-wrap:anywhere;font-size:14px}
+.task input[type=checkbox]{width:19px;height:19px;margin:2px 0;accent-color:var(--primary)}
+.task.done .task-title{text-decoration:line-through;color:var(--muted)}
+.task-content{flex:1;min-width:0}
+.task-title{font-size:14px;overflow-wrap:anywhere;font-weight:700}
+.task-meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.pill{
+ display:inline-block;padding:4px 8px;border-radius:20px;
+ font-size:10px;font-weight:750;background:var(--soft);color:var(--primary);
+}
+.pill.high{background:#ffe5e9;color:#c33d58}
+.pill.medium{background:#fff0d6;color:#a66b08}
+.pill.low{background:#e2f5e9;color:#27844d}
+.pill.overdue{background:#ffe5e9;color:#c33d58}
 .avatar{
  width:82px;height:82px;border-radius:27px;background:var(--soft);
  color:var(--primary);display:grid;place-items:center;
@@ -123,39 +130,40 @@ nav button.active b{transform:translateY(-2px)}
 .setting{padding:15px 0;border-bottom:1px solid var(--border)}
 .setting:last-child{border:0}
 .section-label{font-size:11px;letter-spacing:1.5px;font-weight:850;color:var(--primary)}
-
-/* ESTADÍSTICAS */
 .chart{
  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));
  gap:9px;align-items:end;height:170px;margin-top:22px;
 }
-.chart-day{
- display:flex;flex-direction:column;align-items:center;
- justify-content:flex-end;height:100%;min-width:0;gap:8px;
-}
-.chart-track{
- height:125px;width:100%;max-width:34px;
- background:var(--soft);border-radius:12px;
- display:flex;align-items:flex-end;overflow:hidden;
-}
-.chart-fill{
- width:100%;min-height:0;
- background:linear-gradient(180deg,#a78bfa,#7555dc);
- border-radius:12px;transition:height .35s ease;
-}
+.chart-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0;gap:8px}
+.chart-track{height:125px;width:100%;max-width:34px;background:var(--soft);border-radius:12px;display:flex;align-items:flex-end;overflow:hidden}
+.chart-fill{width:100%;min-height:0;background:linear-gradient(180deg,#a78bfa,#7555dc);border-radius:12px;transition:height .35s ease}
 .chart-label{font-size:10px;color:var(--muted);font-weight:700}
 .chart-value{font-size:10px;color:var(--text);font-weight:750}
 .chart-legend{display:flex;align-items:center;gap:7px;margin-top:17px}
 .chart-dot{width:9px;height:9px;border-radius:50%;background:var(--primary)}
-.stat-highlight{
- background:linear-gradient(135deg,#6848c9,#987be8);
- color:white;border:0;
-}
+.stat-highlight{background:linear-gradient(135deg,#6848c9,#987be8);color:white;border:0}
 .stat-highlight .small{color:#eee5ff}
 .stat-highlight strong{color:white}
+.subject-card{
+ display:flex;align-items:center;gap:12px;padding:14px;
+ border:1px solid var(--border);border-radius:17px;margin:10px 0;
+ background:var(--panel);
+}
+.subject-color{width:13px;height:45px;border-radius:8px;flex-shrink:0}
+.subject-info{flex:1;min-width:0}
+.subject-info strong{display:block;overflow-wrap:anywhere}
+.subject-actions{display:flex;gap:5px}
+.color-options{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 16px}
+.color-choice{
+ width:31px;height:31px;border-radius:50%;border:3px solid transparent;
+ outline:1px solid var(--border);
+}
+.color-choice.selected{border-color:var(--panel);outline:2px solid var(--primary)}
+.empty{text-align:center;padding:20px 8px;color:var(--muted);font-size:13px}
+.filter-row{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.filter-row button{font-size:11px;padding:9px 11px}
 @media(min-width:600px){
  .app{padding-top:30px}
- .grid{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -183,8 +191,12 @@ nav button.active b{transform:translateY(-2px)}
   <div class="stat"><span class="small">✓ Tareas completadas</span><strong id="homeTasks">0</strong></div>
  </div>
  <div class="card">
-  <div class="row between"><h2>Mis tareas</h2><button class="btn secondary" onclick="showPage('tasks')">Ver todas</button></div>
+  <div class="row between"><h2>Mis tareas</h2><button class="btn secondary small-btn" onclick="showPage('tasks')">Ver todas</button></div>
   <div id="homeTaskList" class="small">Todavía no tienes tareas.</div>
+ </div>
+ <div class="card">
+  <div class="row between"><h2>Mis asignaturas</h2><button class="btn secondary small-btn" onclick="showPage('subjects')">Ver todas</button></div>
+  <div id="homeSubjectList" class="small">Todavía no tienes asignaturas.</div>
  </div>
 </section>
 
@@ -213,59 +225,92 @@ nav button.active b{transform:translateY(-2px)}
 <section class="view" id="tasks">
  <div class="section-label">ORGANIZACIÓN</div><h1>Mis tareas</h1>
  <div class="card">
-  <h2>Añadir tarea</h2>
+  <h2 id="taskFormTitle">Añadir tarea</h2>
   <label for="taskInput">¿Qué tienes que hacer?</label>
   <input id="taskInput" placeholder="Ej. Estudiar matemáticas">
   <label for="taskSubject">Asignatura</label>
-  <input id="taskSubject" placeholder="Ej. Matemáticas">
-  <button class="btn" onclick="addTask()">+ Añadir tarea</button>
+  <select id="taskSubject"><option value="">Sin asignatura</option></select>
+  <label for="taskPriority">Prioridad</label>
+  <select id="taskPriority">
+   <option value="medium">Media</option>
+   <option value="high">Alta</option>
+   <option value="low">Baja</option>
+  </select>
+  <label for="taskDate">Fecha de entrega</label>
+  <input id="taskDate" type="date">
+  <div class="row">
+   <button class="btn" id="taskSaveButton" onclick="addTask()">+ Añadir tarea</button>
+   <button class="btn ghost hidden" id="taskCancelButton" onclick="cancelTaskEdit()">Cancelar</button>
+  </div>
+  <div class="message" id="taskMessage"></div>
  </div>
- <div class="card"><div class="row between"><h2>Lista de tareas</h2><span class="small" id="taskCount"></span></div><div id="taskList"></div></div>
+ <div class="card">
+  <div class="row between"><h2>Lista de tareas</h2><span class="small" id="taskCount"></span></div>
+  <div class="filter-row">
+   <button class="btn secondary" onclick="setTaskFilter('all')">Todas</button>
+   <button class="btn secondary" onclick="setTaskFilter('pending')">Pendientes</button>
+   <button class="btn secondary" onclick="setTaskFilter('done')">Completadas</button>
+  </div>
+  <label for="priorityFilter">Filtrar por prioridad</label>
+  <select id="priorityFilter" onchange="renderTasks()">
+   <option value="all">Todas las prioridades</option>
+   <option value="high">Alta</option>
+   <option value="medium">Media</option>
+   <option value="low">Baja</option>
+  </select>
+  <label for="subjectFilter">Filtrar por asignatura</label>
+  <select id="subjectFilter" onchange="renderTasks()"><option value="all">Todas las asignaturas</option></select>
+  <div id="taskList"></div>
+ </div>
+</section>
+
+<section class="view" id="subjects">
+ <div class="section-label">TUS MATERIAS</div>
+ <h1>Asignaturas</h1>
+ <p>Crea tus materias y organiza mejor tu estudio.</p>
+ <div class="card">
+  <h2 id="subjectFormTitle">Nueva asignatura</h2>
+  <label for="subjectName">Nombre de la asignatura</label>
+  <input id="subjectName" maxlength="45" placeholder="Ej. Matemáticas">
+  <label>Color identificativo</label>
+  <div class="color-options" id="colorOptions"></div>
+  <div class="row">
+   <button class="btn" id="subjectSaveButton" onclick="saveSubject()">+ Crear asignatura</button>
+   <button class="btn ghost hidden" id="subjectCancelButton" onclick="cancelSubjectEdit()">Cancelar</button>
+  </div>
+  <div class="message" id="subjectMessage"></div>
+ </div>
+ <div class="card">
+  <div class="row between"><h2>Tus asignaturas</h2><span class="small" id="subjectCount"></span></div>
+  <div id="subjectList"></div>
+ </div>
 </section>
 
 <section class="view" id="progressPage">
- <div class="section-label">TUS RESULTADOS</div>
- <h1>Tu progreso</h1>
-
+ <div class="section-label">TUS RESULTADOS</div><h1>Tu progreso</h1>
  <div class="grid">
   <div class="stat"><span class="small">Minutos hoy</span><strong id="statMinutes">0</strong></div>
   <div class="stat"><span class="small">Sesiones hoy</span><strong id="statSessions">0</strong></div>
   <div class="stat"><span class="small">Tareas terminadas</span><strong id="statTasks">0</strong></div>
   <div class="stat"><span class="small">Objetivo diario</span><strong id="statGoal">120 min</strong></div>
  </div>
-
  <div class="card">
   <div class="section-label">RESUMEN GENERAL</div>
   <h2 style="margin-top:9px">Tu constancia</h2>
   <div class="grid">
-   <div class="stat stat-highlight">
-    <span class="small">Tiempo total</span>
-    <strong id="totalStudyTime">0 min</strong>
-   </div>
-   <div class="stat">
-    <span class="small">Racha actual</span>
-    <strong id="studyStreak">0 días</strong>
-   </div>
-   <div class="stat">
-    <span class="small">Sesiones totales</span>
-    <strong id="totalSessions">0</strong>
-   </div>
-   <div class="stat">
-    <span class="small">Media diaria esta semana</span>
-    <strong id="weeklyAverage">0 min</strong>
-   </div>
+   <div class="stat stat-highlight"><span class="small">Tiempo total</span><strong id="totalStudyTime">0 min</strong></div>
+   <div class="stat"><span class="small">Racha actual</span><strong id="studyStreak">0 días</strong></div>
+   <div class="stat"><span class="small">Sesiones totales</span><strong id="totalSessions">0</strong></div>
+   <div class="stat"><span class="small">Media diaria esta semana</span><strong id="weeklyAverage">0 min</strong></div>
   </div>
  </div>
-
  <div class="card">
-  <div class="row between">
-   <div><div class="section-label">ÚLTIMOS SIETE DÍAS</div><h2 style="margin-top:8px">Actividad semanal</h2></div>
-  </div>
+  <div class="section-label">ÚLTIMOS SIETE DÍAS</div>
+  <h2 style="margin-top:8px">Actividad semanal</h2>
   <p id="weeklySummary">Tu actividad de esta semana aparecerá aquí.</p>
   <div class="chart" id="weeklyChart"></div>
   <div class="chart-legend"><span class="chart-dot"></span><span class="small">Minutos estudiados</span></div>
  </div>
-
  <div class="card">
   <h2>Objetivo diario</h2>
   <p id="progressText">0% completado</p>
@@ -311,12 +356,12 @@ nav button.active b{transform:translateY(-2px)}
    <div class="row"><input id="goalInput" type="number" min="15" max="720" value="120"><button class="btn secondary" onclick="saveGoal()">Guardar</button></div>
   </div>
   <div class="setting">
-   <h3>Datos</h3><p class="small">Tus tareas y estadísticas se guardan en este dispositivo.</p>
+   <h3>Datos</h3><p class="small">Tus tareas, asignaturas y estadísticas se guardan en este dispositivo.</p>
    <button class="btn ghost" onclick="exportData()">Exportar mis datos</button>
   </div>
  </div>
  <div class="card"><h3>Bloqueo de aplicaciones</h3><p>La versión web puede organizar tus sesiones y horarios, pero no puede impedir que abras otras aplicaciones. Para el bloqueo real necesitaremos una aplicación nativa con permisos del sistema.</p><span class="small">Función nativa futura</span></div>
- <p class="small" style="text-align:center">Focus-Study · Premium 2.1</p>
+ <p class="small" style="text-align:center">Focus-Study · Premium 2.2</p>
 </section>
 </main>
 </div>
@@ -325,30 +370,37 @@ nav button.active b{transform:translateY(-2px)}
  <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Inicio</button>
  <button data-page="focus" onclick="showPage('focus')"><b>◷</b>Focus</button>
  <button data-page="tasks" onclick="showPage('tasks')"><b>☷</b>Tareas</button>
+ <button data-page="subjects" onclick="showPage('subjects')"><b>▦</b>Materias</button>
  <button data-page="progressPage" onclick="showPage('progressPage')"><b>▥</b>Progreso</button>
  <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Ajustes</button>
 </nav>
 
 <script>
-const $ = id => document.getElementById(id);
-const DB_KEY = "focusStudyTasksV2";
-const SESSION_KEY = "focusStudySessionsV2";
+const $=id=>document.getElementById(id);
+const DB_KEY="focusStudyTasksV2";
+const SESSION_KEY="focusStudySessionsV2";
+const SUBJECT_KEY="focusStudySubjectsV2";
 
-let tasks = JSON.parse(localStorage.getItem(DB_KEY) || "[]");
-let sessions = JSON.parse(localStorage.getItem(SESSION_KEY) || "[]");
-let goal = Number(localStorage.getItem("focusStudyGoal") || 120);
-let timerSeconds = 25 * 60, remaining = timerSeconds, timerInterval = null;
-let running = false, isBreak = false, breakMinutes = 5;
-let currentUser = null;
+let tasks=JSON.parse(localStorage.getItem(DB_KEY)||"[]");
+let sessions=JSON.parse(localStorage.getItem(SESSION_KEY)||"[]");
+let subjects=JSON.parse(localStorage.getItem(SUBJECT_KEY)||"[]");
+let goal=Number(localStorage.getItem("focusStudyGoal")||120);
+let timerSeconds=25*60,remaining=timerSeconds,timerInterval=null;
+let running=false,isBreak=false,breakMinutes=5;
+let currentUser=null,editingTaskId=null,editingSubjectId=null;
+let taskFilter="all",selectedColor="#7957df";
 
-const SUPABASE_URL = "https://yochsdjmloifeipurybx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_fRilJE7lABHSPipU12feMA_teKuE4EL";
-let supabaseClient = null;
+const colors=["#7957df","#e16b91","#e59b43","#36a889","#4b91d1","#d1a63e","#8b72bd","#64748b"];
 
-if (window.supabase && SUPABASE_URL && SUPABASE_KEY) {
- supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const SUPABASE_URL="https://yochsdjmloifeipurybx.supabase.co";
+const SUPABASE_KEY="sb_publishable_fRilJE7lABHSPipU12feMA_teKuE4EL";
+let supabaseClient=null;
+
+if(window.supabase&&SUPABASE_URL&&SUPABASE_KEY){
+ supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 }
 
+/* INICIO Y NAVEGACIÓN */
 function showPage(id){
  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
  $(id).classList.add("active");
@@ -357,39 +409,269 @@ function showPage(id){
  renderAll();
 }
 
-function todayKey(){return new Date().toLocaleDateString("en-CA")}
+function todayKey(){return dateKey(new Date())}
+function dateKey(date){return date.toLocaleDateString("en-CA")}
 function todaySessions(){return sessions.filter(s=>s.date===todayKey())}
-function minutesToday(){return todaySessions().reduce((n,s)=>n+s.minutes,0)}
+function minutesToday(){return todaySessions().reduce((n,s)=>n+(Number(s.minutes)||0),0)}
 function saveTasks(){localStorage.setItem(DB_KEY,JSON.stringify(tasks))}
 function saveSessions(){localStorage.setItem(SESSION_KEY,JSON.stringify(sessions))}
+function saveSubjects(){localStorage.setItem(SUBJECT_KEY,JSON.stringify(subjects))}
 
-/* FUNCIONES DE ESTADÍSTICAS */
-
-function dateKey(date){
- return date.toLocaleDateString("en-CA");
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
 
-function getWeeklyData(){
- const now=new Date();
- const monday=new Date(now);
- monday.setHours(0,0,0,0);
- const offset=(monday.getDay()+6)%7;
- monday.setDate(monday.getDate()-offset);
+/* MIGRACIÓN DE ASIGNATURAS ANTIGUAS */
+function migrateOldSubjects(){
+ let changed=false;
+ tasks.forEach(task=>{
+  if(task.subject&&!task.subjectId){
+   let subject=subjects.find(s=>s.name.toLowerCase()===String(task.subject).toLowerCase());
+   if(!subject){
+    subject={id:"sub_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),name:String(task.subject),color:colors[subjects.length%colors.length]};
+    subjects.push(subject);
+    changed=true;
+   }
+   task.subjectId=subject.id;
+   changed=true;
+  }
+  if(!task.priority){task.priority="medium";changed=true}
+ });
+ if(changed){saveSubjects();saveTasks()}
+}
 
+/* ASIGNATURAS */
+function renderColorOptions(){
+ $("colorOptions").innerHTML=colors.map(color=>`
+  <button type="button" class="color-choice ${selectedColor===color?"selected":""}"
+   style="background:${color}" aria-label="Elegir color"
+   onclick="chooseColor('${color}')"></button>
+ `).join("");
+}
+
+function chooseColor(color){
+ selectedColor=color;
+ renderColorOptions();
+}
+
+function saveSubject(){
+ const name=$("subjectName").value.trim();
+ if(!name){$("subjectMessage").textContent="Escribe el nombre de la asignatura.";return}
+ const duplicate=subjects.find(s=>s.name.toLowerCase()===name.toLowerCase()&&s.id!==editingSubjectId);
+ if(duplicate){$("subjectMessage").textContent="Ya existe una asignatura con ese nombre.";return}
+
+ if(editingSubjectId){
+  const old=subjects.find(s=>s.id===editingSubjectId);
+  if(old){
+   const oldName=old.name;
+   old.name=name;
+   old.color=selectedColor;
+   tasks.forEach(t=>{
+    if(t.subjectId===old.id)t.subject=name;
+    else if(!t.subjectId&&t.subject===oldName){t.subjectId=old.id;t.subject=name}
+   });
+  }
+ }else{
+  subjects.push({
+   id:"sub_"+Date.now()+"_"+Math.random().toString(36).slice(2,7),
+   name,color:selectedColor
+  });
+ }
+ saveSubjects();saveTasks();
+ cancelSubjectEdit();
+ renderAll();
+ $("subjectMessage").textContent="Asignatura guardada correctamente.";
+}
+
+function editSubject(id){
+ const subject=subjects.find(s=>s.id===id);
+ if(!subject)return;
+ editingSubjectId=id;
+ $("subjectName").value=subject.name;
+ selectedColor=subject.color||colors[0];
+ $("subjectFormTitle").textContent="Editar asignatura";
+ $("subjectSaveButton").textContent="Guardar cambios";
+ $("subjectCancelButton").classList.remove("hidden");
+ renderColorOptions();
+ $("subjectName").focus();
+}
+
+function cancelSubjectEdit(){
+ editingSubjectId=null;
+ $("subjectName").value="";
+ selectedColor=colors[0];
+ $("subjectFormTitle").textContent="Nueva asignatura";
+ $("subjectSaveButton").textContent="+ Crear asignatura";
+ $("subjectCancelButton").classList.add("hidden");
+ renderColorOptions();
+}
+
+function deleteSubject(id){
+ const subject=subjects.find(s=>s.id===id);
+ if(!subject)return;
+ const linked=tasks.filter(t=>t.subjectId===id).length;
+ const warning=linked
+  ?"Esta asignatura tiene "+linked+" tarea(s). Se conservarán, pero quedarán sin asignatura. ¿Continuar?"
+  :"¿Eliminar esta asignatura?";
+ if(!confirm(warning))return;
+ tasks.forEach(t=>{
+  if(t.subjectId===id){t.subjectId="";t.subject=""}
+ });
+ subjects=subjects.filter(s=>s.id!==id);
+ saveSubjects();saveTasks();
+ if(editingSubjectId===id)cancelSubjectEdit();
+ renderAll();
+}
+
+function renderSubjects(){
+ $("subjectCount").textContent=subjects.length+" en total";
+ $("subjectList").innerHTML=subjects.map(s=>{
+  const pending=tasks.filter(t=>t.subjectId===s.id&&!t.done).length;
+  const total=tasks.filter(t=>t.subjectId===s.id).length;
+  return `<div class="subject-card">
+   <div class="subject-color" style="background:${escapeHTML(s.color)}"></div>
+   <div class="subject-info">
+    <strong>${escapeHTML(s.name)}</strong>
+    <span class="small">${pending} pendientes · ${total} tareas</span>
+   </div>
+   <div class="subject-actions">
+    <button class="btn secondary small-btn" onclick="editSubject('${s.id}')">Editar</button>
+    <button class="btn ghost small-btn" onclick="deleteSubject('${s.id}')">×</button>
+   </div>
+  </div>`;
+ }).join("")||'<div class="empty">Todavía no tienes asignaturas. ¡Crea la primera!</div>';
+
+ $("homeSubjectList").innerHTML=subjects.slice(0,4).map(s=>
+  `<div style="padding:6px 0"><span style="color:${escapeHTML(s.color)}">●</span> ${escapeHTML(s.name)}</div>`
+ ).join("")||"Todavía no tienes asignaturas.";
+
+ const taskOptions=subjects.map(s=>`<option value="${escapeHTML(s.id)}">${escapeHTML(s.name)}</option>`).join("");
+ $("taskSubject").innerHTML='<option value="">Sin asignatura</option>'+taskOptions;
+ $("subjectFilter").innerHTML='<option value="all">Todas las asignaturas</option>'+taskOptions;
+}
+
+/* TAREAS */
+function addTask(){
+ const title=$("taskInput").value.trim();
+ if(!title){$("taskMessage").textContent="Escribe una tarea primero.";return}
+ const subjectId=$("taskSubject").value;
+ const subject=subjects.find(s=>s.id===subjectId);
+ const taskData={
+  title,
+  subject:subject?.name||"",
+  subjectId:subject?.id||"",
+  priority:$("taskPriority").value,
+  dueDate:$("taskDate").value
+ };
+
+ if(editingTaskId){
+  tasks=tasks.map(t=>t.id===editingTaskId?{...t,...taskData}:t);
+ }else{
+  tasks.unshift({id:Date.now(),...taskData,done:false});
+ }
+ saveTasks();
+ cancelTaskEdit();
+ renderAll();
+ $("taskMessage").textContent="Tarea guardada correctamente.";
+}
+
+function editTask(id){
+ const t=tasks.find(x=>x.id===id);
+ if(!t)return;
+ editingTaskId=id;
+ $("taskInput").value=t.title;
+ $("taskSubject").value=t.subjectId||"";
+ $("taskPriority").value=t.priority||"medium";
+ $("taskDate").value=t.dueDate||"";
+ $("taskFormTitle").textContent="Editar tarea";
+ $("taskSaveButton").textContent="Guardar cambios";
+ $("taskCancelButton").classList.remove("hidden");
+ $("taskInput").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function cancelTaskEdit(){
+ editingTaskId=null;
+ $("taskInput").value="";
+ $("taskSubject").value="";
+ $("taskPriority").value="medium";
+ $("taskDate").value="";
+ $("taskFormTitle").textContent="Añadir tarea";
+ $("taskSaveButton").textContent="+ Añadir tarea";
+ $("taskCancelButton").classList.add("hidden");
+}
+
+function toggleTask(id){
+ tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
+ saveTasks();renderAll();
+}
+
+function deleteTask(id){
+ if(!confirm("¿Quieres eliminar esta tarea?"))return;
+ tasks=tasks.filter(t=>t.id!==id);
+ saveTasks();renderAll();
+}
+
+function setTaskFilter(filter){
+ taskFilter=filter;
+ renderTasks();
+}
+
+function renderTasks(){
+ const priority=$("priorityFilter").value;
+ const subjectId=$("subjectFilter").value;
+ let filtered=tasks.filter(t=>{
+  if(taskFilter==="pending"&&t.done)return false;
+  if(taskFilter==="done"&&!t.done)return false;
+  if(priority!=="all"&&(t.priority||"medium")!==priority)return false;
+  if(subjectId!=="all"&&(t.subjectId||"")!==subjectId)return false;
+  return true;
+ });
+
+ const today=todayKey();
+ $("taskList").innerHTML=filtered.map(t=>{
+  const subject=subjects.find(s=>s.id===t.subjectId);
+  const subjectName=subject?.name||t.subject||"Sin asignatura";
+  const color=subject?.color||"var(--muted)";
+  const priorityName={high:"Alta",medium:"Media",low:"Baja"}[t.priority||"medium"];
+  const isOverdue=t.dueDate&&t.dueDate<today&&!t.done;
+  const due=t.dueDate?new Date(t.dueDate+"T12:00:00").toLocaleDateString("es-ES"):"Sin fecha";
+  return `<div class="task ${t.done?"done":""}">
+   <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${Number(t.id)})">
+   <div class="task-content">
+    <div class="task-title">${escapeHTML(t.title)}</div>
+    <div class="task-meta">
+     <span class="pill" style="color:${escapeHTML(color)}">${escapeHTML(subjectName)}</span>
+     <span class="pill ${escapeHTML(t.priority||"medium")}">Prioridad ${priorityName}</span>
+     <span class="pill ${isOverdue?"overdue":""}">${isOverdue?"Vencida · ":""}${escapeHTML(due)}</span>
+    </div>
+    <div class="row" style="margin-top:9px">
+     <button class="btn ghost small-btn" onclick="editTask(${Number(t.id)})">Editar</button>
+     <button class="btn ghost small-btn" onclick="deleteTask(${Number(t.id)})">Eliminar</button>
+    </div>
+   </div>
+  </div>`;
+ }).join("")||'<div class="empty">No hay tareas en este filtro.</div>';
+
+ $("taskCount").textContent=filtered.length+" de "+tasks.length;
+ $("homeTaskList").innerHTML=tasks.slice(0,3).map(t=>
+  `<div style="padding:7px 0">${t.done?"✓":"○"} ${escapeHTML(t.title)}</div>`
+ ).join("")||"Todavía no tienes tareas.";
+}
+
+/* ESTADÍSTICAS */
+function getWeeklyData(){
+ const now=new Date(),monday=new Date(now);
+ monday.setHours(0,0,0,0);
+ monday.setDate(monday.getDate()-(monday.getDay()+6)%7);
  const days=[];
  for(let i=0;i<7;i++){
   const date=new Date(monday);
   date.setDate(monday.getDate()+i);
   const key=dateKey(date);
-  const minutes=sessions
-   .filter(s=>s.date===key)
-   .reduce((sum,s)=>sum+(Number(s.minutes)||0),0);
-
-  days.push({
-   key,
-   label:date.toLocaleDateString("es-ES",{weekday:"short"}).replace(".",""),
-   minutes
-  });
+  const minutes=sessions.filter(s=>s.date===key).reduce((sum,s)=>sum+(Number(s.minutes)||0),0);
+  days.push({key,label:date.toLocaleDateString("es-ES",{weekday:"short"}).replace(".",""),minutes});
  }
  return days;
 }
@@ -399,8 +681,7 @@ function getTotalMinutes(){
 }
 
 function formatStudyTime(minutes){
- const hours=Math.floor(minutes/60);
- const mins=minutes%60;
+ const hours=Math.floor(minutes/60),mins=minutes%60;
  if(hours===0)return mins+" min";
  if(mins===0)return hours+" h";
  return hours+" h "+mins+" min";
@@ -408,139 +689,73 @@ function formatStudyTime(minutes){
 
 function getStreak(){
  const studiedDays=new Set(sessions.map(s=>s.date));
- const cursor=new Date();
- cursor.setHours(0,0,0,0);
-
+ const cursor=new Date();cursor.setHours(0,0,0,0);
  if(!studiedDays.has(dateKey(cursor))){
   cursor.setDate(cursor.getDate()-1);
   if(!studiedDays.has(dateKey(cursor)))return 0;
  }
-
  let streak=0;
- while(studiedDays.has(dateKey(cursor)) && streak<3650){
-  streak++;
-  cursor.setDate(cursor.getDate()-1);
+ while(studiedDays.has(dateKey(cursor))&&streak<3650){
+  streak++;cursor.setDate(cursor.getDate()-1);
  }
  return streak;
 }
 
 function renderStats(){
- const days=getWeeklyData();
- const total=getTotalMinutes();
- const totalSessionCount=sessions.length;
- const streak=getStreak();
+ const days=getWeeklyData(),total=getTotalMinutes();
  const weeklyMinutes=days.reduce((sum,d)=>sum+d.minutes,0);
- const average=Math.round(weeklyMinutes/7);
  const maxMinutes=Math.max(1,...days.map(d=>d.minutes));
-
  $("totalStudyTime").textContent=formatStudyTime(total);
- $("totalSessions").textContent=totalSessionCount;
- $("studyStreak").textContent=streak+" días";
- $("weeklyAverage").textContent=average+" min";
- $("weeklySummary").textContent=
-  formatStudyTime(weeklyMinutes)+" estudiados esta semana.";
-
+ $("totalSessions").textContent=sessions.length;
+ $("studyStreak").textContent=getStreak()+" días";
+ $("weeklyAverage").textContent=Math.round(weeklyMinutes/7)+" min";
+ $("weeklySummary").textContent=formatStudyTime(weeklyMinutes)+" estudiados esta semana.";
  $("weeklyChart").innerHTML=days.map(day=>{
   const height=day.minutes>0?Math.max(5,day.minutes/maxMinutes*100):0;
-  return `
-   <div class="chart-day">
-    <span class="chart-value">${day.minutes||0}</span>
-    <div class="chart-track">
-     <div class="chart-fill" style="height:${height}%"></div>
-    </div>
-    <span class="chart-label">${escapeHTML(day.label)}</span>
-   </div>`;
+  return `<div class="chart-day">
+   <span class="chart-value">${day.minutes||0}</span>
+   <div class="chart-track"><div class="chart-fill" style="height:${height}%"></div></div>
+   <span class="chart-label">${escapeHTML(day.label)}</span>
+  </div>`;
  }).join("");
 }
 
+/* PANTALLA PRINCIPAL */
 function renderAll(){
  const minutes=minutesToday();
  const completed=tasks.filter(t=>t.done).length;
-
  $("today").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
  $("homeMinutes").textContent=minutes;
  $("goalDisplay").textContent=goal;
  $("homeHours").textContent=minutes+" min";
  $("homeTasks").textContent=completed;
- $("goalInput").value=goal;
  $("statMinutes").textContent=minutes;
  $("statSessions").textContent=todaySessions().length;
  $("statTasks").textContent=completed;
  $("statGoal").textContent=goal+" min";
-
  const percent=Math.min(100,Math.round(minutes/goal*100));
  $("homeProgress").style.width=percent+"%";
  $("progressBar").style.width=percent+"%";
  $("progressText").textContent=percent+"% completado";
  $("goalMessage").textContent=percent>=100?"¡Objetivo diario conseguido!":"Sigue avanzando, vas por buen camino.";
-
- const name=localStorage.getItem("focusStudyName")||"estudiante";
- $("greetingName").textContent=name;
-
+ $("greetingName").textContent=localStorage.getItem("focusStudyName")||"estudiante";
+ renderColorOptions();
+ renderSubjects();
  renderTasks();
  renderStats();
 }
 
-function addTask(){
- const title=$("taskInput").value.trim();
- if(!title){alert("Escribe una tarea primero.");return}
- tasks.unshift({
-  id:Date.now(),
-  title,
-  subject:$("taskSubject").value.trim(),
-  done:false
- });
- saveTasks();
- $("taskInput").value="";
- $("taskSubject").value="";
- renderAll();
-}
-
-function toggleTask(id){
- tasks=tasks.map(t=>t.id===id?{...t,done:!t.done}:t);
- saveTasks();
- renderAll();
-}
-
-function deleteTask(id){
- tasks=tasks.filter(t=>t.id!==id);
- saveTasks();
- renderAll();
-}
-
-function renderTasks(){
- const html=tasks.map(t=>`<div class="task ${t.done?"done":""}">
- <input type="checkbox" ${t.done?"checked":""} onchange="toggleTask(${t.id})">
- <span><strong>${escapeHTML(t.title)}</strong><br><small class="small">${escapeHTML(t.subject||"Sin asignatura")}</small></span>
- <button class="btn ghost" onclick="deleteTask(${t.id})" aria-label="Eliminar tarea">×</button></div>`).join("");
-
- $("taskList").innerHTML=html||'<p class="small">Todavía no tienes tareas. ¡Añade la primera!</p>';
- $("homeTaskList").innerHTML=tasks.slice(0,3).map(t=>`<div style="padding:7px 0">${t.done?"✓":"○"} ${escapeHTML(t.title)}</div>`).join("")||"Todavía no tienes tareas.";
- $("taskCount").textContent=tasks.length+" en total";
-}
-
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
-  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
-
+/* TEMPORIZADOR */
 function setTimer(work,rest){
- stopTimer();
- isBreak=false;
- breakMinutes=rest;
- timerSeconds=work*60;
- remaining=timerSeconds;
+ stopTimer();isBreak=false;breakMinutes=rest;
+ timerSeconds=work*60;remaining=timerSeconds;
  $("timerLabel").textContent="Tiempo de concentración";
  updateClock();
 }
 
 function customTimer(){
  const n=Number($("customMinutes").value);
- if(!Number.isInteger(n)||n<1||n>180){
-  alert("Elige entre 1 y 180 minutos.");
-  return;
- }
+ if(!Number.isInteger(n)||n<1||n>180){alert("Elige entre 1 y 180 minutos.");return}
  setTimer(n,5);
 }
 
@@ -552,34 +767,20 @@ function updateClock(){
 
 function toggleTimer(){
  if(running){stopTimer();return}
- running=true;
- updateClock();
-
+ running=true;updateClock();
  timerInterval=setInterval(()=>{
-  remaining--;
-  updateClock();
-
+  remaining--;updateClock();
   if(remaining<=0){
    stopTimer();
-
    if(!isBreak){
-    sessions.push({
-     date:todayKey(),
-     minutes:Math.round(timerSeconds/60)
-    });
-    saveSessions();
-    renderAll();
+    sessions.push({date:todayKey(),minutes:Math.round(timerSeconds/60)});
+    saveSessions();renderAll();
     alert("¡Sesión completada! Tómate un descanso.");
-
-    isBreak=true;
-    timerSeconds=breakMinutes*60;
-    remaining=timerSeconds;
+    isBreak=true;timerSeconds=breakMinutes*60;remaining=timerSeconds;
     $("timerLabel").textContent="Tiempo de descanso";
    }else{
     alert("Descanso terminado. ¡Buen trabajo!");
-    isBreak=false;
-    timerSeconds=25*60;
-    remaining=timerSeconds;
+    isBreak=false;timerSeconds=25*60;remaining=timerSeconds;
     $("timerLabel").textContent="Tiempo de concentración";
    }
    updateClock();
@@ -590,19 +791,16 @@ function toggleTimer(){
 function stopTimer(){
  running=false;
  if(timerInterval)clearInterval(timerInterval);
- timerInterval=null;
- updateClock();
+ timerInterval=null;updateClock();
 }
 
 function resetTimer(){
- stopTimer();
- remaining=timerSeconds;
- updateClock();
+ stopTimer();remaining=timerSeconds;updateClock();
 }
 
+/* AJUSTES */
 function changeTheme(theme){
- localStorage.setItem("focusStudyTheme",theme);
- applyTheme();
+ localStorage.setItem("focusStudyTheme",theme);applyTheme();
 }
 
 function applyTheme(){
@@ -614,33 +812,25 @@ function applyTheme(){
 
 function saveGoal(){
  const n=Number($("goalInput").value);
- if(!Number.isInteger(n)||n<15||n>720){
-  alert("Elige un objetivo entre 15 y 720 minutos.");
-  return;
- }
- goal=n;
- localStorage.setItem("focusStudyGoal",goal);
- renderAll();
+ if(!Number.isInteger(n)||n<15||n>720){alert("Elige un objetivo entre 15 y 720 minutos.");return}
+ goal=n;localStorage.setItem("focusStudyGoal",goal);renderAll();
 }
 
+/* PERFIL Y FOTO */
 function savePhoto(event){
  const file=event.target.files[0];
  if(!file)return;
  if(!file.type.startsWith("image/")){alert("Selecciona una imagen.");return}
  if(file.size>5*1024*1024){alert("La imagen debe pesar menos de 5 MB.");return}
-
  const reader=new FileReader();
  reader.onload=()=>{
   const img=new Image();
   img.onload=()=>{
-   const canvas=document.createElement("canvas");
-   const ctx=canvas.getContext("2d");
-   canvas.width=300;
-   canvas.height=300;
+   const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+   canvas.width=300;canvas.height=300;
    const side=Math.min(img.width,img.height);
    ctx.drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,300,300);
-   const photo=canvas.toDataURL("image/jpeg",.8);
-   localStorage.setItem("focusStudyPhoto",photo);
+   localStorage.setItem("focusStudyPhoto",canvas.toDataURL("image/jpeg",.8));
    refreshProfile();
   };
   img.src=reader.result;
@@ -652,11 +842,9 @@ function refreshProfile(){
  const name=localStorage.getItem("focusStudyName")||(currentUser?.email?.split("@")[0])||"Mi perfil";
  $("profileName").textContent=name;
  $("profileEmail").textContent=currentUser?.email||"No has iniciado sesión";
-
  const photo=localStorage.getItem("focusStudyPhoto");
  $("profileAvatar").innerHTML=photo?`<img src="${photo}" alt="Foto de perfil">`:escapeHTML(name.charAt(0).toUpperCase());
  $("accountButton").innerHTML=photo?`<img src="${photo}" alt="">`:escapeHTML(currentUser?.email?.charAt(0).toUpperCase()||"?");
-
  $("authCard").classList.toggle("hidden",!!currentUser);
  $("logoutButton").classList.toggle("hidden",!currentUser);
 }
@@ -665,67 +853,55 @@ function message(text){$("accountMessage").textContent=text}
 
 async function signUp(){
  if(!supabaseClient){message("No se pudo conectar con el servicio de cuentas.");return}
- const email=$("email").value.trim();
- const password=$("password").value;
- if(!email||password.length<6){
-  message("Introduce un correo y una contraseña de al menos 6 caracteres.");
-  return;
- }
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||password.length<6){message("Introduce un correo y una contraseña de al menos 6 caracteres.");return}
  const {error}=await supabaseClient.auth.signUp({email,password});
  message(error?error.message:"Cuenta creada. Revisa tu correo para confirmar el registro.");
 }
 
 async function signIn(){
  if(!supabaseClient){message("No se pudo conectar con el servicio de cuentas.");return}
- const email=$("email").value.trim();
- const password=$("password").value;
+ const email=$("email").value.trim(),password=$("password").value;
  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
  if(error){message(error.message);return}
- currentUser=data.user;
- refreshProfile();
- message("Sesión iniciada correctamente.");
+ currentUser=data.user;refreshProfile();message("Sesión iniciada correctamente.");
 }
 
 async function signOut(){
  if(!supabaseClient)return;
  const {error}=await supabaseClient.auth.signOut();
  if(error){message(error.message);return}
- currentUser=null;
- refreshProfile();
- message("Has cerrado sesión.");
-}
-
-function exportData(){
- const data={tasks,sessions,goal,exportedAt:new Date().toISOString()};
- const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
- const url=URL.createObjectURL(blob);
- const a=document.createElement("a");
- a.href=url;
- a.download="focus-study-datos.json";
- a.click();
- URL.revokeObjectURL(url);
+ currentUser=null;refreshProfile();message("Has cerrado sesión.");
 }
 
 async function initAuth(){
  if(!supabaseClient){refreshProfile();return}
  const {data}=await supabaseClient.auth.getSession();
- currentUser=data.session?.user||null;
- refreshProfile();
-
+ currentUser=data.session?.user||null;refreshProfile();
  supabaseClient.auth.onAuthStateChange((_event,session)=>{
-  currentUser=session?.user||null;
-  refreshProfile();
+  currentUser=session?.user||null;refreshProfile();
  });
 }
 
-window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{
- if(localStorage.getItem("focusStudyTheme")==="system")applyTheme();
-});
+/* EXPORTACIÓN */
+function exportData(){
+ const data={tasks,sessions,subjects,goal,exportedAt:new Date().toISOString()};
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="focus-study-datos.json";a.click();
+ URL.revokeObjectURL(url);
+}
 
+/* INICIALIZACIÓN */
+migrateOldSubjects();
 applyTheme();
 renderAll();
 updateClock();
 initAuth();
+
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>{
+ if(localStorage.getItem("focusStudyTheme")==="system")applyTheme();
+});
 </script>
 </body>
 </html>
